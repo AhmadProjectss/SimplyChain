@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>SimplyChain prototype: Swiss dense list</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.fake{position:absolute;bottom:10px;right:16px;font:11px sans-serif;color:#9aa0a6;opacity:.8}
+body{font-family:'Space Grotesk',sans-serif;background:#fff;color:#111}
+header{display:grid;grid-template-columns:240px 1fr auto;align-items:baseline;padding:34px 64px 0;font-size:22px}
+header span{font-size:15px;color:#777}nav a{margin-left:28px;font-size:15px}
+.search{margin:26px 64px 0;display:flex;gap:14px;align-items:center;border-top:3px solid #111;border-bottom:1px solid #111;padding:18px 0;font-size:28px;color:#aaa}
+.search svg{color:#e63322}
+main{display:grid;grid-template-columns:1fr 360px;gap:60px;padding:40px 64px}
+h3{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#e63322;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:14px 8px;border-bottom:1px solid #e5e5e5}
+tr.h td{font-size:12px;color:#888;border-bottom:1px solid #111}td:first-child{color:#aaa;font-size:13px;width:36px}
+td:nth-child(n+4){text-align:center;font-variant-numeric:tabular-nums;width:66px}
+td b{font-weight:600}
+.side p{display:flex;gap:12px;font-size:15px;line-height:1.4;padding:9px 0;border-bottom:1px solid #eee}
+.side p span{color:#aaa;width:28px;flex:none;font-size:13px}.side p span+b{width:46px;flex:none}.side p em{font-style:normal}.side h3:nth-of-type(2){margin-top:26px}
+</style></head><body>
+
+<header><b>SimplyChain</b><span>Crypto fundamentals in plain language</span><nav><a>Projects</a><a>Compare</a><a>Method</a></nav></header>
+<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></div>
+<main><section><h3>Featured</h3><table><tr class="h"><td></td><td>Project</td><td>Type</td><td>Adoption</td><td>Revenue</td><td>Tokens</td><td>Dev</td><td>Instit.</td><td>Decentr.</td><td></td></tr><tr><td>01</td><td><b>Internet Computer</b> ICP</td><td>Layer 1</td><td>7</td><td>5</td><td>6</td><td>8</td><td>4</td><td>6</td><td>→</td></tr><tr><td>02</td><td><b>Hedera</b> HBAR</td><td>Layer 1</td><td>6</td><td>4</td><td>6</td><td>6</td><td>7</td><td>4</td><td>→</td></tr><tr><td>03</td><td><b>Ethereum</b> ETH</td><td>Layer 1</td><td>9</td><td>8</td><td>7</td><td>9</td><td>8</td><td>7</td><td>→</td></tr><tr><td>04</td><td><b>Chainlink</b> LINK</td><td>Oracle</td><td>7</td><td>6</td><td>5</td><td>7</td><td>7</td><td>6</td><td>→</td></tr></table></section>
+<section class="side"><h3>Latest</h3><p><span>2d</span><b>ICP</b><em>New on-chain AI feature reaches mainnet</em></p><p><span>3d</span><b>HBAR</b><em>Bank pilot for tokenized deposits announced</em></p><p><span>5d</span><b>ETH</b><em>Network upgrade lowers fees for rollups</em></p><p><span>1w</span><b>LINK</b><em>Data feeds now used by a large lending app</em></p>
+<h3>Compare</h3><p><b>ICP</b> / <b>HBAR</b></p><p><b>ETH</b> / <b>SOL</b></p><p><b>LINK</b> / <b>BAND</b></p></section></main>
+<div class="fake">Illustrative mockup · all numbers fake</div>
+</body></html>

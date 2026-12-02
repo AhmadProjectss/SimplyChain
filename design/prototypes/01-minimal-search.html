@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>SimplyChain prototype: Minimal search</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.fake{position:absolute;bottom:10px;right:16px;font:11px sans-serif;color:#9aa0a6;opacity:.8}
+body{font-family:Inter,sans-serif;background:#fff;color:#1f2328}
+header{display:flex;justify-content:space-between;padding:28px 56px;font-size:17px}
+nav a{margin-left:32px;color:#57606a;font-size:15px}
+main{display:flex;flex-direction:column;align-items:center;padding-top:120px}
+h1{font-size:44px;font-weight:600;letter-spacing:-1px;margin-bottom:36px}
+.search{width:640px;height:64px;border:1px solid #d8dee4;border-radius:32px;display:flex;align-items:center;gap:14px;padding:0 26px;color:#8c959f;font-size:18px;box-shadow:0 4px 20px rgba(31,35,40,.06)}
+.chips{display:flex;gap:12px;margin-top:22px}
+.chips a{display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border:1px solid #eaeef2;border-radius:99px;font-size:14px;color:#424a53}
+.row{display:grid;grid-template-columns:repeat(3,260px);gap:72px;margin-top:130px}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:#8c959f;margin-bottom:16px;font-weight:600}
+.row p{display:flex;align-items:center;gap:10px;font-size:14px;color:#424a53;margin-bottom:14px;line-height:1.4}
+.row p i{font-style:normal;color:#8c959f;margin-left:auto;font-size:12px}
+.row p b{color:#1f2328;font-weight:600}
+</style></head><body>
+
+<header><b>◆ SimplyChain</b><nav><a>Projects</a><a>Compare</a><a>Methodology</a></nav></header>
+<main>
+<h1>Crypto, made simple.</h1>
+<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search a project, e.g. ICP or Hedera</span></div>
+<div class="chips"><a><svg width="22" height="22" viewBox="0 0 22 22" style="flex:none"><rect width="22" height="22" rx="11.0" fill="#6C5CE7" opacity=".14"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="7" fill="#6C5CE7">ICP</text></svg>ICP</a><a><svg width="22" height="22" viewBox="0 0 22 22" style="flex:none"><rect width="22" height="22" rx="11.0" fill="#2D3436" opacity=".14"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="5" fill="#2D3436">HBAR</text></svg>HBAR</a><a><svg width="22" height="22" viewBox="0 0 22 22" style="flex:none"><rect width="22" height="22" rx="11.0" fill="#4C6EF5" opacity=".14"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="7" fill="#4C6EF5">ETH</text></svg>ETH</a><a><svg width="22" height="22" viewBox="0 0 22 22" style="flex:none"><rect width="22" height="22" rx="11.0" fill="#2A5ADA" opacity=".14"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="5" fill="#2A5ADA">LINK</text></svg>LINK</a></div>
+<section class="row">
+ <div><h3>Featured</h3><p><svg width="24" height="24" viewBox="0 0 24 24" style="flex:none"><rect width="24" height="24" rx="12.0" fill="#6C5CE7" opacity=".14"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="8" fill="#6C5CE7">ICP</text></svg><b>Internet Computer</b><i>Layer 1</i></p><p><svg width="24" height="24" viewBox="0 0 24 24" style="flex:none"><rect width="24" height="24" rx="12.0" fill="#2D3436" opacity=".14"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="6" fill="#2D3436">HBAR</text></svg><b>Hedera</b><i>Layer 1</i></p><p><svg width="24" height="24" viewBox="0 0 24 24" style="flex:none"><rect width="24" height="24" rx="12.0" fill="#4C6EF5" opacity=".14"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="8" fill="#4C6EF5">ETH</text></svg><b>Ethereum</b><i>Layer 1</i></p></div>
+ <div><h3>Latest</h3><p><b>ICP</b> New on-chain AI feature reaches mainnet</p><p><b>HBAR</b> Bank pilot for tokenized deposits announced</p><p><b>ETH</b> Network upgrade lowers fees for rollups</p></div>
+ <div><h3>Compare</h3><p><b>ICP</b> vs <b>HBAR</b> →</p><p><b>ETH</b> vs <b>SOL</b> →</p><p><b>LINK</b> vs <b>BAND</b> →</p></div>
+</section></main>
+<div class="fake">Illustrative mockup · all numbers fake</div>
+</body></html>
