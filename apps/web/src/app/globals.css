@@ -53,11 +53,17 @@ a {
   padding: 28px var(--gutter);
 }
 .logo {
-  font-weight: 700;
-  font-size: 17px;
+  font-size: 18px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  letter-spacing: -0.3px;
+}
+.wordmark {
+  font-weight: 500;
+}
+.wordmark b {
+  font-weight: 700;
 }
 .site-nav {
   display: flex;
