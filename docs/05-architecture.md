@@ -41,8 +41,8 @@ Spring Boot was considered. TypeScript was chosen because it is **one language a
 
 ## Open questions
 
-- [ ] Which frontend framework: plain React (Vite), or Next.js for server-side rendering? SEO matters for the organic-traffic model in [07-business-model.md](07-business-model.md), which favors Next.js.
+- [x] Which frontend framework: plain React (Vite), or Next.js for server-side rendering? SEO matters for the organic-traffic model in [07-business-model.md](07-business-model.md), which favors Next.js. → *Decided (2026-12-01): **Next.js** (React + TypeScript). Server rendering helps SEO, and its server-side caching keeps free market-data APIs within their rate limits.*
 - [ ] Which chart library?
 - [ ] Where does the research pipeline run: inside the NestJS app as scheduled jobs, or as a separate worker?
 - [ ] Which cloud provider?
-- [ ] Monorepo layout (e.g. `apps/web`, `apps/api`, shared types)?
+- [x] Monorepo layout (e.g. `apps/web`, `apps/api`, shared types)? → *Started (2026-12-01): the web app lives in `apps/web`; the NestJS API will go in `apps/api`.*
