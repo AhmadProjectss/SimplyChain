@@ -11,5 +11,6 @@ Design and planning documents for SimplyChain, written before any code.
 | [05 — Architecture](05-architecture.md) | Tech stack and the decisions behind it |
 | [06 — Roadmap](06-roadmap.md) | Figma-first design and build sequence |
 | [07 — Business Model](07-business-model.md) | Free access, possible monetization |
+| [08 — Wireframes](08-wireframes.md) | Text wireframes for homepage, directory, profile, comparison; reusable components |
 
 Each doc ends with **open questions**: unchecked `[ ]` items still to decide. When one is decided, move the answer into the doc body and tick it.
