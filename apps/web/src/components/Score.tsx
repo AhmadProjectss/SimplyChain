@@ -1,0 +1,100 @@
+import type { Band, CategoryResult } from "@/lib/scoring";
+
+const BAND_CLASS: Record<Band, string> = {
+  Strong: "band-strong",
+  Moderate: "band-moderate",
+  Weak: "band-weak",
+  "Very weak": "band-veryweak",
+};
+
+/** "7 /10 · Moderate", or "—  Not scored". Never shows 0 for missing data. */
+export function ScoreBadge({ score, band, size = "md" }: { score: number | null; band: Band | null; size?: "md" | "lg" }) {
+  if (score == null || band == null) {
+    return (
+      <span className={`score-badge score-${size} band-none`}>
+        <b>—</b>
+        <span>Not scored</span>
+      </span>
+    );
+  }
+  return (
+    <span className={`score-badge score-${size} ${BAND_CLASS[band]}`} aria-label={`${score} out of 10, ${band}`}>
+      <b>
+        {score}
+        <small>/10</small>
+      </b>
+      <span>{band}</span>
+    </span>
+  );
+}
+
+/** Six small tiles that jump to each section. */
+export function ScoreRow({ categories }: { categories: CategoryResult[] }) {
+  return (
+    <ul className="score-row">
+      {categories.map((c) => (
+        <li key={c.key}>
+          <a href={`#${c.key}`}>
+            <span className="score-row-title">{c.title}</span>
+            <span className={`score-row-value ${c.band ? BAND_CLASS[c.band] : "band-none"}`}>
+              {c.score ?? "—"}
+              {c.score != null && <small>/10</small>}
+            </span>
+            <span className="score-row-band">{c.band ?? "Not scored"}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function CategoryCard({ c }: { c: CategoryResult }) {
+  return (
+    <section className="cat-card" id={c.key} aria-labelledby={`${c.key}-title`}>
+      <header className="cat-head">
+        <div>
+          <h2 id={`${c.key}-title`}>{c.title}</h2>
+          <p className="cat-question">{c.question}</p>
+        </div>
+        <ScoreBadge score={c.score} band={c.band} />
+      </header>
+      <p className="cat-summary">{c.summary}</p>
+      {c.missing && <p className="cat-missing">{c.missing}</p>}
+      {c.metrics.length > 0 && (
+        <details className="cat-details">
+          <summary>How this is scored</summary>
+          <table className="metric-table">
+            <thead>
+              <tr>
+                <th scope="col">What we measure</th>
+                <th scope="col">Value</th>
+                <th scope="col">Points</th>
+                <th scope="col">Weight</th>
+              </tr>
+            </thead>
+            <tbody>
+              {c.metrics.map((m) => (
+                <tr key={m.label}>
+                  <th scope="row">
+                    {m.label}
+                    {m.note && <span className="metric-note">{m.note}</span>}
+                  </th>
+                  <td>
+                    {m.display}
+                    {m.source && (
+                      <a className="metric-source" href={m.source.url} target="_blank" rel="noreferrer">
+                        {m.source.name} ↗
+                      </a>
+                    )}
+                  </td>
+                  <td>{m.score ?? "—"}</td>
+                  <td>{Math.round(m.weight * 100)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
+    </section>
+  );
+}
