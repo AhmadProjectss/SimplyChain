@@ -8,6 +8,8 @@ export type MarketSnapshot = {
   marketCapUsd: number | null;
   change24hPct: number | null;
   circulatingSupply: number | null;
+  totalSupply: number | null;
+  maxSupply: number | null;
   updatedAt: string | null; // ISO time from the provider
 };
 

@@ -10,7 +10,7 @@ import type { MarketSnapshot, SearchResult } from "./types";
  *
  * Responses are cached server-side so visitors never hit CoinGecko directly.
  * Failed requests THROW inside the cached functions, so a failure is never cached;
- * the `safe*` wrappers turn it into `null` ("unavailable") for the UI.
+ * the exported wrappers turn it into `null` ("unavailable") for the UI.
  */
 const BASE = "https://api.coingecko.com/api/v3";
 
@@ -19,9 +19,16 @@ async function cgFetch<T>(path: string): Promise<T> {
   const key = process.env.COINGECKO_DEMO_API_KEY;
   if (key) headers["x-cg-demo-api-key"] = key;
 
-  const res = await fetch(`${BASE}${path}`, { headers });
-  if (!res.ok) throw new Error(`CoinGecko ${res.status} for ${path}`);
-  return (await res.json()) as T;
+  // The keyless API rate-limits bursts (429). Back off briefly and retry twice.
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`${BASE}${path}`, { headers });
+    if (res.status === 429 && attempt < 2) {
+      await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
+      continue;
+    }
+    if (!res.ok) throw new Error(`CoinGecko ${res.status} for ${path}`);
+    return (await res.json()) as T;
+  }
 }
 
 type CgMarket = {
@@ -33,6 +40,8 @@ type CgMarket = {
   market_cap: number | null;
   price_change_percentage_24h: number | null;
   circulating_supply: number | null;
+  total_supply: number | null;
+  max_supply: number | null;
   last_updated: string | null;
 };
 
@@ -55,6 +64,8 @@ async function fetchMarkets(ids: string[]): Promise<MarketSnapshot[]> {
     marketCapUsd: m.market_cap,
     change24hPct: m.price_change_percentage_24h,
     circulatingSupply: m.circulating_supply,
+    totalSupply: m.total_supply,
+    maxSupply: m.max_supply,
     updatedAt: m.last_updated,
   }));
 }
@@ -75,6 +86,57 @@ export async function getMarkets(ids: string[]): Promise<MarketSnapshot[] | null
     console.warn("[coingecko] market data unavailable:", (err as Error).message);
     return null;
   }
+}
+
+/** Supply facts for the Tokenomics score. */
+export type SupplyInfo = {
+  circulating: number | null;
+  total: number | null;
+  max: number | null;
+  priceUsd: number | null;
+  /** Circulating supply growth over the last ~365 days, in %. Includes new issuance AND unlocks. */
+  growth1yPct: number | null;
+  newSupply1y: number | null;
+};
+
+type CgChart = { prices: [number, number][]; market_caps: [number, number][] };
+type Growth = { growth1yPct: number; newSupply1y: number };
+
+/** Yearly circulating-supply change, from a year of daily market cap ÷ price. Cached a day. */
+async function fetchSupplyGrowth(id: string): Promise<Growth | null> {
+  "use cache";
+  cacheLife({ stale: 3600, revalidate: 86400, expire: 3 * 86400 });
+
+  const chart = await cgFetch<CgChart>(
+    `/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=365&interval=daily`,
+  );
+  const supplyAt = (i: number) => chart.market_caps[i][1] / chart.prices[i][1];
+  const first = chart.prices.findIndex((p, i) => p[1] > 0 && (chart.market_caps[i]?.[1] ?? 0) > 0);
+  const last = chart.prices.length - 1;
+  if (first < 0 || last < first + 300) return null; // less than ~a year of history
+  const then = supplyAt(first);
+  const now = supplyAt(last);
+  return { growth1yPct: (now / then - 1) * 100, newSupply1y: now - then };
+}
+
+export async function getSupply(id: string): Promise<SupplyInfo | null> {
+  const [markets, growth] = await Promise.all([
+    getMarkets([id]),
+    fetchSupplyGrowth(id).catch((err: Error) => {
+      console.warn("[coingecko] supply history unavailable:", err.message);
+      return null;
+    }),
+  ]);
+  const m = markets?.[0];
+  if (!m && !growth) return null;
+  return {
+    circulating: m?.circulatingSupply ?? null,
+    total: m?.totalSupply ?? null,
+    max: m?.maxSupply ?? null,
+    priceUsd: m?.priceUsd ?? null,
+    growth1yPct: growth?.growth1yPct ?? null,
+    newSupply1y: growth?.newSupply1y ?? null,
+  };
 }
 
 type CgSearch = {

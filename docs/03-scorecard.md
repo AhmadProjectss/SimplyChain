@@ -258,6 +258,15 @@ What this example shows:
 
 **Real data needed to replace placeholders:** ICP active users and transactions (ICP dashboard API), cycles burned and ICP minted (ICP dashboard API / NNS), TVL (DeFiLlama), GitHub activity on `dfinity` org repos, node provider and data center counts (ICP dashboard), NNS voting power distribution.
 
+## Implementation status (v0)
+
+A first version runs on the project pages (`/projects/[slug]`). The code is in `apps/web/src/lib/scoring/index.ts`.
+
+- **Scored now:** Revenue (DeFiLlama fees and revenue, compared with token issuance from CoinGecko), Tokenomics (supply growth, supply not yet circulating, token utility), and Development (GitHub: weekly active developers, commits, releases, contributors).
+- **Not scored yet:** Adoption (no free source for users and transactions per chain yet; TVL is shown for context), Institutional adoption (needs hand-checked evidence), and Decentralization (needs validator and stake data). Holder concentration in Tokenomics isn't collected yet either.
+- **Fixed draft thresholds:** each peer group has fewer than 8 projects, so v0 uses fixed thresholds instead of percentiles. Pages show this as "Early · draft method".
+- The 50% coverage rule, the 0–10 bands and "no overall score" are applied as described above.
+
 ## Open questions
 
 Items ticked below have a **proposed** answer in the draft methodology above. They stay open for the owner to confirm.
