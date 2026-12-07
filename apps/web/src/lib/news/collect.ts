@@ -30,13 +30,22 @@ export async function newsProjects(): Promise<Project[]> {
   return PROJECTS;
 }
 
-export async function collectCandidates(projects: Project[], days = 7, now = Date.now()): Promise<Candidate[]> {
+/** Text options: the highlights need a short excerpt; the events page reads the full text for future dates. */
+export type TextOptions = { excerptChars: number; fullText: boolean };
+const HIGHLIGHT_TEXT: TextOptions = { excerptChars: EXCERPT_CHARS, fullText: false };
+
+export async function collectCandidates(
+  projects: Project[],
+  days = 7,
+  now = Date.now(),
+  opts: TextOptions = HIGHLIGHT_TEXT,
+): Promise<Candidate[]> {
   const since = now - days * DAY;
   const perProject = await Promise.all(
     projects.map(async (p) => {
       const [blog, releases] = await Promise.all([
-        p.blogFeed ? fromBlog(p).catch(warn(`blog ${p.slug}`)) : [],
-        p.github ? fromReleases(p).catch(warn(`releases ${p.slug}`)) : [],
+        p.blogFeed ? fromBlog(p, opts).catch(warn(`blog ${p.slug}`)) : [],
+        p.github ? fromReleases(p, opts).catch(warn(`releases ${p.slug}`)) : [],
       ]);
       return [...blog, ...releases].filter((c) => Date.parse(c.publishedAt) >= since);
     }),
@@ -56,7 +65,7 @@ function warn(what: string) {
 
 // ---------- Blog (RSS 2.0 or Atom) ----------
 
-async function fromBlog(p: Project): Promise<Candidate[]> {
+async function fromBlog(p: Project, opts: TextOptions): Promise<Candidate[]> {
   const res = await fetch(p.blogFeed!, { headers: { "user-agent": UA, accept: "application/rss+xml, application/xml" }, signal: AbortSignal.timeout(15_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const xml = await res.text();
@@ -65,7 +74,9 @@ async function fromBlog(p: Project): Promise<Candidate[]> {
     const title = text(tag(item, "title"));
     const url = tag(item, "link") || /<link[^>]*href="([^"]+)"/.exec(item)?.[1] || "";
     const date = tag(item, "pubDate") || tag(item, "published") || tag(item, "updated") || tag(item, "dc:date");
-    const body = tag(item, "description") || tag(item, "summary") || tag(item, "content:encoded") || tag(item, "content");
+    const short = tag(item, "description") || tag(item, "summary");
+    const full = tag(item, "content:encoded") || tag(item, "content");
+    const body = opts.fullText ? full || short : short || full;
     const time = Date.parse(date);
     if (!title || !url || Number.isNaN(time)) return [];
     return [
@@ -77,7 +88,7 @@ async function fromBlog(p: Project): Promise<Candidate[]> {
         title,
         url: url.trim(),
         publishedAt: new Date(time).toISOString(),
-        excerpt: clip(text(body), EXCERPT_CHARS),
+        excerpt: clip(text(body), opts.excerptChars),
       },
     ];
   });
@@ -94,7 +105,7 @@ function tag(xml: string, name: string): string {
 
 type Release = { name: string | null; tag_name: string; html_url: string; body: string | null; published_at: string | null; draft: boolean; prerelease: boolean };
 
-async function fromReleases(p: Project): Promise<Candidate[]> {
+async function fromReleases(p: Project, opts: TextOptions): Promise<Candidate[]> {
   const headers: Record<string, string> = { accept: "application/vnd.github+json", "user-agent": UA };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const res = await fetch(`https://api.github.com/repos/${p.github}/releases?per_page=10`, { headers, signal: AbortSignal.timeout(15_000) });
@@ -110,7 +121,7 @@ async function fromReleases(p: Project): Promise<Candidate[]> {
       title: `${p.name} software release ${r.name?.trim() || r.tag_name}`,
       url: r.html_url,
       publishedAt: r.published_at!,
-      excerpt: clip(markdownToText(r.body ?? ""), EXCERPT_CHARS),
+      excerpt: clip(markdownToText(r.body ?? "").replace(/s+/g, " ").trim(), opts.excerptChars),
     }));
 }
 
