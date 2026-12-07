@@ -16,6 +16,9 @@ export function SiteHeader() {
         <span className="soon" title="Coming soon">
           Compare
         </span>
+        <Link href="/events">
+          Upcoming
+        </Link>
         <a href={METHODOLOGY_URL} target="_blank" rel="noreferrer">
           Methodology
         </a>

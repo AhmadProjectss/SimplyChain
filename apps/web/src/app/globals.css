@@ -455,6 +455,141 @@ a.list-item:hover b {
   color: var(--text);
 }
 
+/* ---------- Upcoming events ---------- */
+.events-page {
+  max-width: 760px;
+  width: 100%;
+  margin: 24px auto 64px;
+  padding: 0 16px;
+}
+.events-page h1 {
+  font-size: 32px;
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+}
+.events-intro {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.events-disclaimer {
+  margin: 10px 0 40px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.events-month {
+  margin-bottom: 36px;
+}
+.event-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.event {
+  display: flex;
+  gap: 18px;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+.event-date {
+  flex: none;
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+}
+.event-date b {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.event-date span {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.event-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.event-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  font-size: 12px;
+}
+.event-project {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.event-project:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.event-kind {
+  color: var(--nav);
+}
+.event-certainty {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+.event-confirmed {
+  background: #eef0ff;
+  color: #4f46b8;
+}
+.event-estimated {
+  background: #f3f4f6;
+  color: var(--nav);
+}
+.event h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.event p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.event-source {
+  font-size: 12px;
+  color: var(--muted);
+}
+.event-source:hover {
+  color: var(--text-2);
+}
+.events-note {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.event-skeleton {
+  height: 112px;
+  border: 0;
+  background: linear-gradient(90deg, #f6f7f9, #f0f2f4, #f6f7f9);
+}
+@media (max-width: 639px) {
+  .events-page h1 {
+    font-size: 26px;
+  }
+  .event {
+    gap: 12px;
+    padding: 14px 14px;
+  }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1023px) {
   .home-row {
