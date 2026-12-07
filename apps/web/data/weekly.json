@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T05:16:00.989Z",
+  "generatedAt": "2026-12-07T18:10:43.173Z",
   "coins": [
     {
       "coingeckoId": "bitcoin",
@@ -90,12 +90,12 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "chainlink",
-      "slug": "link",
-      "name": "Chainlink",
-      "ticker": "LINK",
-      "github": "smartcontractkit/chainlink",
-      "blogFeed": null
+      "coingeckoId": "monero",
+      "slug": "monero",
+      "name": "Monero",
+      "ticker": "XMR",
+      "github": "monero-project/monero",
+      "blogFeed": "https://www.getmonero.org/feed.xml"
     },
     {
       "coingeckoId": "whitebit",
@@ -106,12 +106,12 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "monero",
-      "slug": "monero",
-      "name": "Monero",
-      "ticker": "XMR",
-      "github": "monero-project/monero",
-      "blogFeed": "https://www.getmonero.org/feed.xml"
+      "coingeckoId": "chainlink",
+      "slug": "link",
+      "name": "Chainlink",
+      "ticker": "LINK",
+      "github": "smartcontractkit/chainlink",
+      "blogFeed": null
     },
     {
       "coingeckoId": "cardano",
@@ -130,20 +130,20 @@
       "blogFeed": "https://stellar.org/blog/rss.xml"
     },
     {
-      "coingeckoId": "near",
-      "slug": "near",
-      "name": "NEAR Protocol",
-      "ticker": "NEAR",
-      "github": "near/nearcore",
-      "blogFeed": "https://www.near.org/feed.xml"
-    },
-    {
       "coingeckoId": "bitcoin-cash",
       "slug": "bitcoin-cash",
       "name": "Bitcoin Cash",
       "ticker": "BCH",
       "github": "bitcoincashorg/bitcoincash.org",
       "blogFeed": null
+    },
+    {
+      "coingeckoId": "near",
+      "slug": "near",
+      "name": "NEAR Protocol",
+      "ticker": "NEAR",
+      "github": "near/nearcore",
+      "blogFeed": "https://www.near.org/feed.xml"
     },
     {
       "coingeckoId": "tether-gold",
@@ -178,14 +178,6 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "uniswap",
-      "slug": "uniswap",
-      "name": "Uniswap",
-      "ticker": "UNI",
-      "github": "Uniswap/v3-core",
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "sui",
       "slug": "sui",
       "name": "Sui",
@@ -194,19 +186,19 @@
       "blogFeed": "https://www.sui.io/blog/rss.xml"
     },
     {
+      "coingeckoId": "uniswap",
+      "slug": "uniswap",
+      "name": "Uniswap",
+      "ticker": "UNI",
+      "github": "Uniswap/v3-core",
+      "blogFeed": null
+    },
+    {
       "coingeckoId": "ondo-us-dollar-yield",
       "slug": "ondo-us-dollar-yield",
       "name": "Ondo US Dollar Yield",
       "ticker": "USDY",
       "github": "ondoprotocol/ondo-v1",
-      "blogFeed": null
-    },
-    {
-      "coingeckoId": "bitway",
-      "slug": "bitway",
-      "name": "Bitway",
-      "ticker": "BTW",
-      "github": "bitwaylabs/bitway",
       "blogFeed": null
     },
     {
@@ -250,20 +242,20 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "bittensor",
-      "slug": "bittensor",
-      "name": "Bittensor",
-      "ticker": "TAO",
-      "github": "opentensor/bits",
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "crypto-com-chain",
       "slug": "crypto-com-chain",
       "name": "Cronos",
       "ticker": "CRO",
       "github": "crypto-org-chain/chain-main",
       "blogFeed": "https://blog.cronos.com/feed"
+    },
+    {
+      "coingeckoId": "bittensor",
+      "slug": "bittensor",
+      "name": "Bittensor",
+      "ticker": "TAO",
+      "github": "opentensor/bits",
+      "blogFeed": null
     },
     {
       "coingeckoId": "quant-network",
@@ -298,6 +290,22 @@
       "blogFeed": null
     },
     {
+      "coingeckoId": "bitway",
+      "slug": "bitway",
+      "name": "Bitway",
+      "ticker": "BTW",
+      "github": "bitwaylabs/bitway",
+      "blogFeed": null
+    },
+    {
+      "coingeckoId": "memecore",
+      "slug": "memecore",
+      "name": "MemeCore",
+      "ticker": "M",
+      "github": null,
+      "blogFeed": null
+    },
+    {
       "coingeckoId": "pepe",
       "slug": "pepe",
       "name": "Pepe",
@@ -322,14 +330,6 @@
       "blogFeed": "https://aave.com/blog/rss.xml"
     },
     {
-      "coingeckoId": "ethena",
-      "slug": "ethena",
-      "name": "Ethena",
-      "ticker": "ENA",
-      "github": null,
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "venice-token",
       "slug": "venice-token",
       "name": "Venice Token",
@@ -338,18 +338,18 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "just",
-      "slug": "just",
-      "name": "JUST",
-      "ticker": "JST",
+      "coingeckoId": "ethena",
+      "slug": "ethena",
+      "name": "Ethena",
+      "ticker": "ENA",
       "github": null,
       "blogFeed": null
     },
     {
-      "coingeckoId": "memecore",
-      "slug": "memecore",
-      "name": "MemeCore",
-      "ticker": "M",
+      "coingeckoId": "just",
+      "slug": "just",
+      "name": "JUST",
+      "ticker": "JST",
       "github": null,
       "blogFeed": null
     },
@@ -370,12 +370,12 @@
       "blogFeed": "https://blog.ondo.foundation/rss/"
     },
     {
-      "coingeckoId": "algorand",
-      "slug": "algorand",
-      "name": "Algorand",
-      "ticker": "ALGO",
-      "github": "algorand/go-algorand",
-      "blogFeed": "https://algorand.co/blog/rss.xml"
+      "coingeckoId": "pieverse",
+      "slug": "pieverse",
+      "name": "Pieverse",
+      "ticker": "PIEVERSE",
+      "github": null,
+      "blogFeed": null
     },
     {
       "coingeckoId": "sky",
@@ -386,19 +386,19 @@
       "blogFeed": null
     },
     {
+      "coingeckoId": "algorand",
+      "slug": "algorand",
+      "name": "Algorand",
+      "ticker": "ALGO",
+      "github": "algorand/go-algorand",
+      "blogFeed": "https://algorand.co/blog/rss.xml"
+    },
+    {
       "coingeckoId": "aster-2",
       "slug": "aster-2",
       "name": "Aster",
       "ticker": "ASTER",
       "github": "asterdex/api-docs",
-      "blogFeed": null
-    },
-    {
-      "coingeckoId": "pieverse",
-      "slug": "pieverse",
-      "name": "Pieverse",
-      "ticker": "PIEVERSE",
-      "github": null,
       "blogFeed": null
     },
     {
@@ -426,14 +426,6 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "polkadot",
-      "slug": "polkadot",
-      "name": "Polkadot",
-      "ticker": "DOT",
-      "github": "paritytech/polkadot-sdk",
-      "blogFeed": "https://polkadot.com/blog/rss.xml"
-    },
-    {
       "coingeckoId": "morpho",
       "slug": "morpho",
       "name": "Morpho",
@@ -442,19 +434,19 @@
       "blogFeed": null
     },
     {
+      "coingeckoId": "polkadot",
+      "slug": "polkadot",
+      "name": "Polkadot",
+      "ticker": "DOT",
+      "github": "paritytech/polkadot-sdk",
+      "blogFeed": "https://polkadot.com/blog/rss.xml"
+    },
+    {
       "coingeckoId": "pump-fun",
       "slug": "pump-fun",
       "name": "Pump.fun",
       "ticker": "PUMP",
       "github": "pump-fun/pump-public-docs",
-      "blogFeed": null
-    },
-    {
-      "coingeckoId": "worldcoin-wld",
-      "slug": "worldcoin-wld",
-      "name": "Worldcoin",
-      "ticker": "WLD",
-      "github": null,
       "blogFeed": null
     },
     {
@@ -466,27 +458,19 @@
       "blogFeed": null
     },
     {
+      "coingeckoId": "worldcoin-wld",
+      "slug": "worldcoin-wld",
+      "name": "Worldcoin",
+      "ticker": "WLD",
+      "github": null,
+      "blogFeed": null
+    },
+    {
       "coingeckoId": "midnight-3",
       "slug": "midnight-3",
       "name": "Midnight",
       "ticker": "NIGHT",
       "github": "midnightntwrk/midnight-awesome-dapps",
-      "blogFeed": null
-    },
-    {
-      "coingeckoId": "arbitrum",
-      "slug": "arbitrum",
-      "name": "Arbitrum",
-      "ticker": "ARB",
-      "github": "ArbitrumFoundation/docs",
-      "blogFeed": "https://blog.arbitrum.foundation/rss/"
-    },
-    {
-      "coingeckoId": "gatechain-token",
-      "slug": "gatechain-token",
-      "name": "Gate",
-      "ticker": "GT",
-      "github": "gatechain/node-binary",
       "blogFeed": null
     },
     {
@@ -506,6 +490,22 @@
       "blogFeed": null
     },
     {
+      "coingeckoId": "gatechain-token",
+      "slug": "gatechain-token",
+      "name": "Gate",
+      "ticker": "GT",
+      "github": "gatechain/node-binary",
+      "blogFeed": null
+    },
+    {
+      "coingeckoId": "arbitrum",
+      "slug": "arbitrum",
+      "name": "Arbitrum",
+      "ticker": "ARB",
+      "github": "ArbitrumFoundation/docs",
+      "blogFeed": "https://blog.arbitrum.foundation/rss/"
+    },
+    {
       "coingeckoId": "jupiter-exchange-solana",
       "slug": "jupiter-exchange-solana",
       "name": "Jupiter",
@@ -514,19 +514,19 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "polygon-ecosystem-token",
-      "slug": "polygon-ecosystem-token",
-      "name": "POL (ex-MATIC)",
-      "ticker": "POL",
-      "github": "0xPolygon/bor",
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "kucoin-shares",
       "slug": "kucoin-shares",
       "name": "KuCoin",
       "ticker": "KCS",
       "github": null,
+      "blogFeed": null
+    },
+    {
+      "coingeckoId": "polygon-ecosystem-token",
+      "slug": "polygon-ecosystem-token",
+      "name": "POL (ex-MATIC)",
+      "ticker": "POL",
+      "github": "0xPolygon/bor",
       "blogFeed": null
     },
     {
@@ -546,19 +546,19 @@
       "blogFeed": "https://medium.com/feed/render-token"
     },
     {
+      "coingeckoId": "pearl-2",
+      "slug": "pearl-2",
+      "name": "Pearl",
+      "ticker": "PEARL",
+      "github": "pearl-research-labs/pearl",
+      "blogFeed": null
+    },
+    {
       "coingeckoId": "cosmos",
       "slug": "cosmos",
       "name": "Cosmos Hub",
       "ticker": "ATOM",
       "github": "luniehq/lunie",
-      "blogFeed": null
-    },
-    {
-      "coingeckoId": "beldex",
-      "slug": "beldex",
-      "name": "Beldex",
-      "ticker": "BDX",
-      "github": "Beldex-Coin/beldex",
       "blogFeed": null
     }
   ],
@@ -602,7 +602,7 @@
       }
     ],
     "method": "keywords",
-    "generatedAt": "2026-12-07T05:15:58.005Z"
+    "generatedAt": "2026-12-07T18:10:39.723Z"
   },
   "events": {
     "items": [
@@ -623,7 +623,7 @@
       }
     ],
     "method": "keywords",
-    "generatedAt": "2026-12-07T05:15:58.005Z",
+    "generatedAt": "2026-12-07T18:10:39.723Z",
     "projects": [
       "Bitcoin",
       "Ethereum",
@@ -636,65 +636,65 @@
       "Zcash",
       "LEO Token",
       "Dogecoin",
-      "Chainlink",
-      "WhiteBIT Coin",
       "Monero",
+      "WhiteBIT Coin",
+      "Chainlink",
       "Cardano",
       "Stellar",
-      "NEAR Protocol",
       "Bitcoin Cash",
+      "NEAR Protocol",
       "Tether Gold",
       "Canton",
       "Litecoin",
       "Avalanche",
-      "Uniswap",
       "Sui",
+      "Uniswap",
       "Ondo US Dollar Yield",
-      "Bitway",
       "Gram (prev. Toncoin)",
       "Circle USYC",
       "Hedera",
       "Spiko Amundi Overnight Swap Fund (EUR)",
       "Shiba Inu",
-      "Bittensor",
       "Cronos",
+      "Bittensor",
       "Quant",
       "PAX Gold",
       "BlackRock USD Institutional Digital Liquidity Fund",
       "OKB",
+      "Bitway",
+      "MemeCore",
       "Pepe",
       "Rain",
       "Aave",
-      "Ethena",
       "Venice Token",
+      "Ethena",
       "JUST",
-      "MemeCore",
       "HTX DAO",
       "Ondo",
-      "Algorand",
-      "Sky",
-      "Aster",
       "Pieverse",
+      "Sky",
+      "Algorand",
+      "Aster",
       "Bitget Token",
       "Mantle",
       "Internet Computer",
-      "Polkadot",
       "Morpho",
+      "Polkadot",
       "Pump.fun",
-      "Worldcoin",
       "Invesco Short Duration US Government Securities Fund",
+      "Worldcoin",
       "Midnight",
-      "Arbitrum",
-      "Gate",
       "Ethereum Classic",
       "Kaspa",
+      "Gate",
+      "Arbitrum",
       "Jupiter",
-      "POL (ex-MATIC)",
       "KuCoin",
+      "POL (ex-MATIC)",
       "Janus Henderson Anemoy AAA CLO Fund",
       "Render",
-      "Cosmos Hub",
-      "Beldex"
+      "Pearl",
+      "Cosmos Hub"
     ]
   }
 }
