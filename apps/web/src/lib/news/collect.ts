@@ -18,13 +18,22 @@ export type Candidate = {
 };
 
 const DAY = 86_400_000;
-const EXCERPT_CHARS = 700;
+const EXCERPT_CHARS = 500;
 const UA = "SimplyChain/0.1 (crypto research site; weekly highlights)";
 
-export async function collectCandidates(days = 7, now = Date.now()): Promise<Candidate[]> {
+/**
+ * The projects whose news we collect. For now: the hand-reviewed projects, whose sources are known up front.
+ * Looking up sources for all covered coins takes minutes on free rate limits, longer than a page request may
+ * run, so that needs a separate weekly background job (planned).
+ */
+export async function newsProjects(): Promise<Project[]> {
+  return PROJECTS;
+}
+
+export async function collectCandidates(projects: Project[], days = 7, now = Date.now()): Promise<Candidate[]> {
   const since = now - days * DAY;
   const perProject = await Promise.all(
-    PROJECTS.map(async (p) => {
+    projects.map(async (p) => {
       const [blog, releases] = await Promise.all([
         p.blogFeed ? fromBlog(p).catch(warn(`blog ${p.slug}`)) : [],
         p.github ? fromReleases(p).catch(warn(`releases ${p.slug}`)) : [],

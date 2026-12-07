@@ -215,12 +215,13 @@ function tokenomics({ project, supply }: ScoreInputs): CategoryResult {
   const cap = supply?.max ?? supply?.total ?? null;
   const notCirculating =
     supply?.circulating != null && cap != null && cap > 0 ? Math.max(0, (1 - supply.circulating / cap) * 100) : null;
-  const utilityScore = { required: 9, partial: 6, governance: 3 }[project.utility];
-  const utilityText = {
-    required: "Needed to use the network",
-    partial: "Used for some core functions",
-    governance: "Mostly for voting",
-  }[project.utility];
+  // Only known for projects we've reviewed by hand; otherwise it counts as missing data.
+  const utilityScore = project.utility ? { required: 9, partial: 6, governance: 3 }[project.utility] : null;
+  const utilityText = project.utility
+    ? { required: "Needed to use the network", partial: "Used for some core functions", governance: "Mostly for voting" }[
+        project.utility
+      ]
+    : "Not reviewed yet";
 
   const metrics: MetricResult[] = [
     {
@@ -248,14 +249,19 @@ function tokenomics({ project, supply }: ScoreInputs): CategoryResult {
   const score = combine(metrics);
 
   const parts: string[] = [];
-  if (supply?.growth1yPct != null) parts.push(`The circulating supply grew ${supply.growth1yPct.toFixed(1)}% last year.`);
+  if (supply?.growth1yPct != null) parts.push(
+      supply.growth1yPct >= 0
+        ? `The circulating supply grew ${supply.growth1yPct.toFixed(1)}% last year.`
+        : `The circulating supply shrank ${Math.abs(supply.growth1yPct).toFixed(1)}% last year.`,
+    );
   if (notCirculating != null)
     parts.push(
       notCirculating < 1
         ? "Almost all tokens are already circulating."
         : `${notCirculating.toFixed(0)}% of the supply isn't circulating yet.`,
     );
-  parts.push(project.utility === "required" ? "You need the token to use the network." : "The token has a real but narrower role.");
+  if (project.utility)
+    parts.push(project.utility === "required" ? "You need the token to use the network." : "The token has a real but narrower role.");
 
   return {
     key: "tokenomics",
@@ -269,7 +275,7 @@ function tokenomics({ project, supply }: ScoreInputs): CategoryResult {
   };
 }
 
-function development({ activity }: ScoreInputs): CategoryResult {
+function development({ project, activity }: ScoreInputs): CategoryResult {
   const src = activity ? { name: "GitHub", url: activity.repoUrl } : undefined;
   const metrics: MetricResult[] = [
     {
@@ -316,9 +322,14 @@ function development({ activity }: ScoreInputs): CategoryResult {
     question: "Is it being actively built?",
     score,
     band: score == null ? null : bandFor(score),
-    summary: devSummary(activity),
+    summary: project.github ? devSummary(activity) : "No public code repository is listed for this project, so we can't measure its development.",
     metrics,
-    missing: score == null ? "GitHub data is unavailable right now." : undefined,
+    missing:
+      score == null
+        ? project.github
+          ? "GitHub data is unavailable right now."
+          : "Needs a public code repository. Some projects keep their code private."
+        : undefined,
   };
 }
 
@@ -415,6 +426,6 @@ function watchPoints({ project, supply, fees, activity }: ScoreInputs): string[]
   if (fees?.feesTrendPct != null && fees.feesTrendPct < -30)
     out.push(`Fees fell ${Math.abs(fees.feesTrendPct).toFixed(0)}% compared with the previous 3 months.`);
   if (activity?.weeklyActiveDevs != null && activity.weeklyActiveDevs < 5) out.push("Only a small number of people are actively writing code.");
-  if (project.utility !== "required") out.push("The token isn't needed for every use of the network, which can limit demand for it.");
+  if (project.utility && project.utility !== "required") out.push("The token isn't needed for every use of the network, which can limit demand for it.");
   return out;
 }

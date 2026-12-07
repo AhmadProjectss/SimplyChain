@@ -47,7 +47,7 @@ ANTHROPIC_API_KEY=your-key-here
 
 | Key | Free? | What it does |
 |---|---|---|
-| `COINGECKO_DEMO_API_KEY` | Free, from coingecko.com/en/api | Higher CoinGecko rate limit than the keyless API. |
+| `COINGECKO_DEMO_API_KEY` | Free, from coingecko.com/en/api | **Strongly recommended.** The site covers 70 coins, and each coin's first visit needs a few CoinGecko calls. The keyless API allows only a handful a minute (shared with everyone on your network), so pages load slowly or show "temporarily unavailable". The Demo key allows 30 a minute. |
 | `GITHUB_TOKEN` | Free, a GitHub token with no scopes | 5,000 GitHub requests an hour instead of 60. |
 | `ANTHROPIC_API_KEY` | Paid, from the Claude Console (console.anthropic.com) | Lets Claude pick and write the homepage's "This week" highlights. About $0.10 a run, once a week, plus once per production build. Without it, a keyword rule picks from blog posts only. |
 

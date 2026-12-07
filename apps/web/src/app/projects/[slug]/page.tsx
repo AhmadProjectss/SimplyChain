@@ -10,16 +10,24 @@ import { getMarkets, getSupply } from "@/lib/market/coingecko";
 import { getFees, getTvl } from "@/lib/data/defillama";
 import { getRepoActivity } from "@/lib/data/github";
 import { buildScorecard } from "@/lib/scoring";
-import { POPULAR_COMPARISONS, coingeckoIdForSlug, projectBySlug, type Project } from "@/lib/projects";
+import { getProject, isCovered, COVERAGE_SIZE } from "@/lib/coins";
+import {
+  POPULAR_COMPARISONS,
+  coingeckoIdForSlug,
+  projectByCoingeckoId,
+  projectBySlug,
+  tickerForSlug,
+  type Project,
+} from "@/lib/projects";
 
 const METHODOLOGY_URL = "https://github.com/AhmadProjectss/SimplyChain/blob/main/docs/03-scorecard.md";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const p = projectBySlug(slug);
-  return p
-    ? { title: `${p.name} (${p.ticker}), explained`, description: p.summary }
-    : { title: "Project" };
+  if (p) return { title: `${p.name} (${p.ticker}), explained`, description: p.summary };
+  const m = (await getMarkets([coingeckoIdForSlug(slug)]))?.[0];
+  return { title: m ? `${m.name} (${m.symbol}), explained` : "Project" };
 }
 
 export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
@@ -41,15 +49,25 @@ export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
 }
 
 async function ProjectBody({ slug }: { slug: string }) {
-  const curated = projectBySlug(slug);
-  const markets = await getMarkets([coingeckoIdForSlug(slug)]);
+  const id = coingeckoIdForSlug(slug);
+  const reviewed = projectBySlug(slug) ?? projectByCoingeckoId(id);
+  const [markets, covered] = await Promise.all([getMarkets([id]), isCovered(id)]);
   const m = markets?.[0];
   // Provider answered but doesn't know this id → real 404. Provider down → still show what we know.
   if (markets && !m) notFound();
-  if (!m && !curated) notFound();
+  if (!markets && !reviewed)
+    return (
+      <section className="coming">
+        <h1>Temporarily unavailable</h1>
+        <p className="empty-note">Our market data provider isn’t answering right now. Please try again in a few minutes.</p>
+      </section>
+    );
 
-  const name = m?.name ?? curated!.name;
-  const ticker = m?.symbol ?? curated!.ticker;
+  // If the coverage list is unavailable right now, keep showing projects we reviewed by hand.
+  const inScope = covered ?? !!reviewed;
+  const project = inScope ? await getProject(id) : null;
+  const name = m?.name ?? project?.name ?? reviewed!.name;
+  const ticker = m?.symbol ?? project?.ticker ?? reviewed!.ticker;
 
   return (
     <>
@@ -59,17 +77,20 @@ async function ProjectBody({ slug }: { slug: string }) {
           <h1>{name}</h1>
           <p className="sub">
             {ticker}
-            {curated && ` · ${curated.category}`}
+            {project && ` · ${project.category}`}
           </p>
         </div>
       </div>
 
-      {curated && (
+      {project?.summary && (
         <section className="explainer" aria-label="What it is">
-          <p className="lead">{curated.summary}</p>
-          <p className="token-use">
-            <b>What the token is for:</b> {curated.tokenUse}
-          </p>
+          <p className="lead">{project.summary}</p>
+          {project.tokenUse && (
+            <p className="token-use">
+              <b>What the token is for:</b> {project.tokenUse}
+            </p>
+          )}
+          {project.summarySource === "coingecko" && <p className="summary-source">Description from CoinGecko.</p>}
         </section>
       )}
 
@@ -79,16 +100,16 @@ async function ProjectBody({ slug }: { slug: string }) {
         <p className="empty-note">Market data is temporarily unavailable. Please try again in a few minutes.</p>
       )}
 
-      {curated ? (
+      {project ? (
         <Suspense fallback={<ScoresSkeleton />}>
-          <Scores project={curated} />
+          <Scores project={project} />
         </Suspense>
       ) : (
         <section className="coming">
-          <h2 className="col-title">Not researched yet</h2>
+          <h2 className="col-title">Not covered</h2>
           <p className="empty-note">
-            SimplyChain doesn’t cover {name} yet, so there’s no scorecard. Market data above comes straight from
-            CoinGecko.
+            SimplyChain covers the {COVERAGE_SIZE} largest coins by market cap, stablecoins excluded. {name} isn’t one
+            of them right now, so there’s no scorecard. Market data above comes straight from CoinGecko.
           </p>
         </section>
       )}
@@ -161,7 +182,7 @@ async function Scores({ project }: { project: Project }) {
       {pair && (
         <p className="compare-cta">
           <Link href={`/compare/${pair[0]}-vs-${pair[1]}`}>
-            Compare {projectBySlug(pair[0])!.ticker} vs {projectBySlug(pair[1])!.ticker} →
+            Compare {tickerForSlug(pair[0])} vs {tickerForSlug(pair[1])} →
           </Link>
         </p>
       )}

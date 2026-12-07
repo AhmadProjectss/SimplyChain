@@ -6,6 +6,7 @@ export type MarketSnapshot = {
   image: string | null;
   priceUsd: number | null;
   marketCapUsd: number | null;
+  marketCapRank: number | null;
   change24hPct: number | null;
   circulatingSupply: number | null;
   totalSupply: number | null;
