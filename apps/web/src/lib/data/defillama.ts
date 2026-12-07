@@ -7,7 +7,7 @@ import { cacheLife } from "next/cache";
 const BASE = "https://api.llama.fi";
 
 async function llamaFetch<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, { headers: { accept: "application/json" } });
+  const res = await fetch(`${BASE}${path}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(15_000) });
   if (!res.ok) throw new Error(`DeFiLlama ${res.status} for ${path}`);
   return (await res.json()) as T;
 }

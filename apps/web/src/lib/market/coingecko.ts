@@ -38,7 +38,14 @@ export async function cgFetch<T>(path: string): Promise<T> {
   // Rate-limited (429): back off and retry twice (4s, 8s), then cool down for a minute.
   for (let attempt = 0; ; attempt++) {
     await nextSlot();
-    const res = await fetch(`${BASE}${path}`, { headers });
+    let res: Response;
+    try {
+      res = await fetch(`${BASE}${path}`, { headers, signal: AbortSignal.timeout(15_000) });
+    } catch (err) {
+      // Network blip or timeout: try once more, then give up (not cached).
+      if (attempt < 1) continue;
+      throw err;
+    }
     if (res.status === 429 && attempt < 2) {
       await new Promise((r) => setTimeout(r, 4000 * 2 ** attempt));
       continue;

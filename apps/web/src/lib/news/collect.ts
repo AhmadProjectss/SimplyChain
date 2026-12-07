@@ -57,7 +57,7 @@ function warn(what: string) {
 // ---------- Blog (RSS 2.0 or Atom) ----------
 
 async function fromBlog(p: Project): Promise<Candidate[]> {
-  const res = await fetch(p.blogFeed!, { headers: { "user-agent": UA, accept: "application/rss+xml, application/xml" } });
+  const res = await fetch(p.blogFeed!, { headers: { "user-agent": UA, accept: "application/rss+xml, application/xml" }, signal: AbortSignal.timeout(15_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const xml = await res.text();
   const items = xml.match(/<item[\s>][\s\S]*?<\/item>|<entry[\s>][\s\S]*?<\/entry>/g) ?? [];
@@ -97,7 +97,7 @@ type Release = { name: string | null; tag_name: string; html_url: string; body: 
 async function fromReleases(p: Project): Promise<Candidate[]> {
   const headers: Record<string, string> = { accept: "application/vnd.github+json", "user-agent": UA };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const res = await fetch(`https://api.github.com/repos/${p.github}/releases?per_page=10`, { headers });
+  const res = await fetch(`https://api.github.com/repos/${p.github}/releases?per_page=10`, { headers, signal: AbortSignal.timeout(15_000) });
   if (!res.ok) throw new Error(`GitHub ${res.status}`);
   const releases = (await res.json()) as Release[];
   return releases
