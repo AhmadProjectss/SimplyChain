@@ -12,6 +12,8 @@ export type HighlightStatus = "launched" | "announced" | "in progress";
 
 export type Highlight = {
   slug: string;
+  coingeckoId: string;
+  ticker: string;
   projectName: string;
   summary: string; // 1–3 plain sentences
   status: HighlightStatus;
@@ -154,6 +156,8 @@ function firstSentences(s: string, max = 220): string {
 function toHighlight(c: Candidate, summary: string, status: HighlightStatus): Highlight {
   return {
     slug: c.slug,
+    coingeckoId: c.coingeckoId,
+    ticker: c.ticker,
     projectName: c.projectName,
     summary,
     status,

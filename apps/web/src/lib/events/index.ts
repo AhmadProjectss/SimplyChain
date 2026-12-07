@@ -1,5 +1,7 @@
-import { cacheLife } from "next/cache";
+import { cacheLife } from "@/lib/cache";
 import { collectCandidates, newsProjects } from "@/lib/news/collect";
+import type { Project } from "@/lib/projects";
+import { savedWeeklyData } from "@/lib/weekly-data";
 import { withArticleText } from "./articles";
 import { extractEvents } from "./extract";
 import { milestoneEvents } from "./milestones";
@@ -12,10 +14,11 @@ const DAY = 86_400_000;
 const LOOKBACK_DAYS = 60; // announcements of future dates are often posted weeks ahead
 
 /**
- * Dated events in the next 2 months, from the projects' own sources, refreshed automatically.
- * The cache is the scheduler, as for the weekly highlights:
- * - Claude read the sources: kept 2 days (one call each time).
- * - Keyword scan (no API key, or the AI call failed): kept 6 hours.
+ * Dated events in the next 2 months, from the projects' own sources.
+ * - Normally from the weekly data job (scripts/weekly-data.ts), which covers all covered coins.
+ *   The page hides events whose date has passed, so a week-old file stays correct.
+ * - If its file is missing or older than 10 days: collected live for the reviewed projects. The cache is then the
+ *   scheduler: AI results are kept 2 days, keyword results 6 hours.
  */
 export async function getUpcomingEvents(): Promise<UpcomingEvents | null> {
   try {
@@ -28,11 +31,22 @@ export async function getUpcomingEvents(): Promise<UpcomingEvents | null> {
 
 async function loadEvents(): Promise<UpcomingEvents> {
   "use cache";
-  const now = Date.now();
+  const saved = savedWeeklyData(Date.now());
+  if (saved) {
+    cacheLife({ stale: 3600, revalidate: 3600, expire: 86_400 });
+    return saved.events;
+  }
+  const result = await buildEvents(await newsProjects());
+  if (result.method === "ai") cacheLife({ stale: 3600, revalidate: 2 * 86_400, expire: 7 * 86_400 });
+  else cacheLife({ stale: 3600, revalidate: 6 * 3600, expire: 86_400 });
+  return result;
+}
+
+/** Reads the projects' official sources and lists the dated events in the next 2 months. */
+export async function buildEvents(projects: Project[], now = Date.now()): Promise<UpcomingEvents> {
   const from = new Date(now - (now % DAY)); // start of today, UTC
   const to = new Date(from.getTime() + WINDOW_DAYS * DAY);
 
-  const projects = await newsProjects();
   const [candidates, milestones] = await Promise.all([
     collectCandidates(projects, LOOKBACK_DAYS, now, { excerptChars: 20_000, fullText: true }).then(withArticleText),
     milestoneEvents(projects, from.getTime(), to.getTime() + DAY - 1),
@@ -45,9 +59,6 @@ async function loadEvents(): Promise<UpcomingEvents> {
   console.info(
     `[events] ${candidates.length} posts and releases from ${projects.length} projects → ${extracted.items.length} events (${extracted.method}) + ${milestones.length} milestones`,
   );
-  if (extracted.method === "ai") cacheLife({ stale: 3600, revalidate: 2 * 86_400, expire: 7 * 86_400 });
-  else cacheLife({ stale: 3600, revalidate: 6 * 3600, expire: 86_400 });
-
   return {
     items,
     method: extracted.method,

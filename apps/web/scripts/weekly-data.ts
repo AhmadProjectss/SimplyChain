@@ -1,0 +1,81 @@
+/**
+ * Weekly data job: collects this week's highlights and the upcoming events for every covered coin
+ * (the 70 largest, stablecoins excluded) and saves them to data/weekly.json, which the site reads.
+ *
+ * It takes several minutes (free API rate limits), far longer than a page request may run, so it runs
+ * on a schedule instead: GitHub Actions, every Monday (.github/workflows/weekly-data.yml).
+ * Run it yourself from apps/web with:  npm run weekly-data
+ * Keys are read from the environment, or from .env.local when run locally.
+ */
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { getCoverage, getProject } from "@/lib/coins";
+import { buildEvents } from "@/lib/events";
+import { buildHighlights } from "@/lib/news";
+import type { Project } from "@/lib/projects";
+import { mapLimit } from "@/lib/util/pool";
+import type { WeeklyData } from "@/lib/weekly-data";
+
+process.env.SIMPLYCHAIN_JOB = "1"; // no Next cache here (see lib/cache.ts)
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  // no local file (as on GitHub Actions): keys come from the environment
+}
+
+const OUT = join(process.cwd(), "data", "weekly.json");
+
+async function main() {
+  const started = Date.now();
+  console.log(
+    `[job] keys: CoinGecko ${process.env.COINGECKO_DEMO_API_KEY ? "yes" : "no"}, GitHub ${process.env.GITHUB_TOKEN ? "yes" : "no"}, Claude ${process.env.ANTHROPIC_API_KEY ? "yes" : "no"}`,
+  );
+
+  const coverage = await getCoverage();
+  if (!coverage) throw new Error("the list of covered coins is unavailable (CoinGecko)");
+  console.log(`[job] ${coverage.length} covered coins`);
+
+  let done = 0;
+  const projects = (
+    await mapLimit(coverage, 4, async (c) => {
+      const p = await getProject(c.id);
+      done++;
+      if (done % 10 === 0) console.log(`[job] profiles ${done}/${coverage.length}`);
+      if (!p) console.warn(`[job] no profile for ${c.id}`);
+      return p;
+    })
+  ).filter((p): p is Project => !!p);
+  // Don't replace last week's good file with a half-empty one.
+  if (projects.length < coverage.length * 0.8) {
+    throw new Error(`only ${projects.length} of ${coverage.length} profiles loaded; keeping the previous file`);
+  }
+  const withBlog = projects.filter((p) => p.blogFeed).length;
+  const withRepo = projects.filter((p) => p.github).length;
+  console.log(`[job] ${projects.length} profiles: ${withBlog} with a blog feed, ${withRepo} with a code repository`);
+
+  const highlights = await buildHighlights(projects);
+  const events = await buildEvents(projects);
+
+  const data: WeeklyData = {
+    generatedAt: new Date().toISOString(),
+    coins: projects.map((p) => ({
+      coingeckoId: p.coingeckoId,
+      slug: p.slug,
+      name: p.name,
+      ticker: p.ticker,
+      github: p.github ?? null,
+      blogFeed: p.blogFeed ?? null,
+    })),
+    highlights,
+    events,
+  };
+  writeFileSync(OUT, JSON.stringify(data, null, 2) + "\n");
+  console.log(
+    `[job] saved ${highlights.items.length} highlights and ${events.items.length} events in ${Math.round((Date.now() - started) / 1000)}s`,
+  );
+}
+
+main().catch((err) => {
+  console.error("[job] failed:", err);
+  process.exit(1);
+});

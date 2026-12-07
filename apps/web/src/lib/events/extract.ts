@@ -15,13 +15,17 @@ export type Extraction = { items: UpcomingEvent[]; method: "ai" | "keywords" };
 
 const MODEL = "claude-opus-5-5";
 const PASSAGE_CHARS = 2500;
+const BATCH_CHARS = 100_000; // per request, so a week with many sources is split into a few calls
 
 export async function extractEvents(candidates: Candidate[], from: Date, to: Date): Promise<Extraction> {
   const withDates = candidates.filter((c) => mentionsDate(c.excerpt));
   if (withDates.length === 0) return { items: [], method: "keywords" };
   if (process.env.ANTHROPIC_API_KEY) {
     try {
-      return { items: await extractWithClaude(withDates, from, to), method: "ai" };
+      const relevant = withDates.filter((c) => mentionsWindow(c, from, to));
+      const items: UpcomingEvent[] = [];
+      for (const batch of batches(relevant)) items.push(...(await extractWithClaude(batch, from, to)));
+      return { items, method: "ai" };
     } catch (err) {
       console.warn("[events] AI extraction unavailable, using keyword scan:", (err as Error).message);
     }
@@ -102,6 +106,8 @@ async function extractWithClaude(candidates: Candidate[], from: Date, to: Date):
     if (!inWindow(e.date, e.precision, from, to)) continue;
     items.push({
       slug: c.slug,
+      coingeckoId: c.coingeckoId,
+      ticker: c.ticker,
       projectName: c.projectName,
       title: e.title.trim(),
       description: e.description.trim(),
@@ -115,6 +121,37 @@ async function extractWithClaude(candidates: Candidate[], from: Date, to: Date):
     });
   }
   return items;
+}
+
+/** Does the item mention a date in the window: a full date, or a month or quarter that overlaps it? */
+function mentionsWindow(c: Candidate, from: Date, to: Date): boolean {
+  if (findDates(c.excerpt, c.publishedAt).some((d) => inWindow(d.date, "day", from, to))) return true;
+  const names: string[] = [];
+  for (let t = Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), 1); t <= to.getTime(); ) {
+    const d = new Date(t);
+    names.push(d.toLocaleString("en-US", { month: "long", timeZone: "UTC" }));
+    names.push(`Q${Math.floor(d.getUTCMonth() / 3) + 1} ?${d.getUTCFullYear()}`);
+    t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+  }
+  return new RegExp(`\\b(${names.join("|")})\\b`, "i").test(c.excerpt);
+}
+
+/** Groups items into requests of at most BATCH_CHARS, keeping each project's items together. */
+function batches(candidates: Candidate[]): Candidate[][] {
+  const sorted = [...candidates].sort((a, b) => a.slug.localeCompare(b.slug));
+  const out: Candidate[][] = [];
+  let size = Infinity;
+  for (const c of sorted) {
+    const len = Math.min(c.excerpt.length, PASSAGE_CHARS) + 300;
+    const last = out[out.length - 1];
+    if (size + len > BATCH_CHARS && !(last && last[last.length - 1].slug === c.slug)) {
+      out.push([]);
+      size = 0;
+    }
+    out[out.length - 1].push(c);
+    size += len;
+  }
+  return out;
 }
 
 /** Only the parts of a text around date mentions, to keep the request small. */
@@ -164,6 +201,8 @@ function extractWithKeywords(candidates: Candidate[], from: Date, to: Date): Upc
       seen.add(key);
       items.push({
         slug: c.slug,
+        coingeckoId: c.coingeckoId,
+        ticker: c.ticker,
         projectName: c.projectName,
         title: c.title,
         description: clip(sentence, 260),

@@ -5,6 +5,8 @@ export type EventCertainty = "confirmed" | "estimated";
 
 export type UpcomingEvent = {
   slug: string;
+  coingeckoId: string;
+  ticker: string;
   projectName: string;
   title: string;
   description: string;

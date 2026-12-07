@@ -1,4 +1,5 @@
 import { PROJECTS, type Project } from "@/lib/projects";
+import { mapLimit } from "@/lib/util/pool";
 
 /**
  * Collects this week's candidate news for the homepage highlights, from free official sources:
@@ -9,6 +10,8 @@ import { PROJECTS, type Project } from "@/lib/projects";
 export type Candidate = {
   id: string; // short id the judge refers to, e.g. "c7"
   slug: string;
+  coingeckoId: string;
+  ticker: string;
   projectName: string;
   kind: "blog" | "release";
   title: string;
@@ -41,15 +44,13 @@ export async function collectCandidates(
   opts: TextOptions = HIGHLIGHT_TEXT,
 ): Promise<Candidate[]> {
   const since = now - days * DAY;
-  const perProject = await Promise.all(
-    projects.map(async (p) => {
-      const [blog, releases] = await Promise.all([
-        p.blogFeed ? fromBlog(p, opts).catch(warn(`blog ${p.slug}`)) : [],
-        p.github ? fromReleases(p, opts).catch(warn(`releases ${p.slug}`)) : [],
-      ]);
-      return [...blog, ...releases].filter((c) => Date.parse(c.publishedAt) >= since);
-    }),
-  );
+  const perProject = await mapLimit(projects, 8, async (p) => {
+    const [blog, releases] = await Promise.all([
+      p.blogFeed ? fromBlog(p, opts).catch(warn(`blog ${p.slug}`)) : [],
+      p.github ? fromReleases(p, opts).catch(warn(`releases ${p.slug}`)) : [],
+    ]);
+    return [...blog, ...releases].filter((c) => Date.parse(c.publishedAt) >= since);
+  });
   return perProject
     .flat()
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
@@ -72,7 +73,7 @@ async function fromBlog(p: Project, opts: TextOptions): Promise<Candidate[]> {
   const items = xml.match(/<item[\s>][\s\S]*?<\/item>|<entry[\s>][\s\S]*?<\/entry>/g) ?? [];
   return items.slice(0, 30).flatMap((item) => {
     const title = text(tag(item, "title"));
-    const url = tag(item, "link") || /<link[^>]*href="([^"]+)"/.exec(item)?.[1] || "";
+    const url = (tag(item, "link") || /<link[^>]*href="([^"]+)"/.exec(item)?.[1] || "").replace(/&amp;/g, "&");
     const date = tag(item, "pubDate") || tag(item, "published") || tag(item, "updated") || tag(item, "dc:date");
     const short = tag(item, "description") || tag(item, "summary");
     const full = tag(item, "content:encoded") || tag(item, "content");
@@ -83,6 +84,8 @@ async function fromBlog(p: Project, opts: TextOptions): Promise<Candidate[]> {
       {
         id: "",
         slug: p.slug,
+        coingeckoId: p.coingeckoId,
+        ticker: p.ticker,
         projectName: p.name,
         kind: "blog" as const,
         title,
@@ -116,6 +119,8 @@ async function fromReleases(p: Project, opts: TextOptions): Promise<Candidate[]>
     .map((r) => ({
       id: "",
       slug: p.slug,
+      coingeckoId: p.coingeckoId,
+      ticker: p.ticker,
       projectName: p.name,
       kind: "release" as const,
       title: `${p.name} software release ${r.name?.trim() || r.tag_name}`,
