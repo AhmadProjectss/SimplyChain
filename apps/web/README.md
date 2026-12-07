@@ -35,15 +35,21 @@ Then open http://localhost:3000. Pages reload automatically when you save a file
 
 If PowerShell says `npm` isn't recognized, restart VS Code after installing Node. If it says running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
-## Optional: free CoinGecko Demo key
+## Optional keys
 
-Without a key the app uses CoinGecko's keyless API, which has a low shared rate limit. For more headroom, create a free Demo key at coingecko.com/en/api, then make a file `apps/web/.env.local`:
+Everything works without keys. Put any you have in a file `apps/web/.env.local` (git-ignored, never commit it):
 
 ```
 COINGECKO_DEMO_API_KEY=your-key-here
+GITHUB_TOKEN=your-token-here
+ANTHROPIC_API_KEY=your-key-here
 ```
 
-`.env.local` is git-ignored. Never commit keys.
+| Key | Free? | What it does |
+|---|---|---|
+| `COINGECKO_DEMO_API_KEY` | Free, from coingecko.com/en/api | Higher CoinGecko rate limit than the keyless API. |
+| `GITHUB_TOKEN` | Free, a GitHub token with no scopes | 5,000 GitHub requests an hour instead of 60. |
+| `ANTHROPIC_API_KEY` | Paid, from the Claude Console (console.anthropic.com) | Lets Claude pick and write the homepage's "This week" highlights. About $0.10 a run, once a week, plus once per production build. Without it, a keyword rule picks from blog posts only. |
 
 ## Where things are
 

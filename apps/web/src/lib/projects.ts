@@ -19,6 +19,7 @@ export type Project = {
   github?: string; // main official repository, "owner/repo"
   defillamaChain?: string; // chain name on DeFiLlama (for TVL)
   defillamaFees?: string; // fees/revenue slug on DeFiLlama
+  blogFeed?: string; // official blog RSS feed, used for the weekly highlights
 };
 
 export const PROJECTS: Project[] = [
@@ -50,6 +51,7 @@ export const PROJECTS: Project[] = [
     github: "hiero-ledger/hiero-consensus-node",
     defillamaChain: "Hedera",
     defillamaFees: "hedera",
+    blogFeed: "https://hedera.com/blog/rss.xml",
   },
   {
     slug: "eth",
@@ -64,6 +66,7 @@ export const PROJECTS: Project[] = [
     github: "ethereum/go-ethereum",
     defillamaChain: "Ethereum",
     defillamaFees: "ethereum",
+    blogFeed: "https://blog.ethereum.org/feed.xml",
   },
   {
     slug: "sol",
@@ -101,6 +104,7 @@ export const PROJECTS: Project[] = [
     tokenUse: "BAND is staked by the validators who deliver data, and pays for data requests.",
     utility: "partial",
     github: "bandprotocol/chain",
+    blogFeed: "https://blog.bandprotocol.com/rss/",
   },
 ];
 
