@@ -217,13 +217,100 @@ a {
   overflow: hidden;
 }
 
+/* ---------- This week's highlights ---------- */
+.highlights {
+  max-width: 924px;
+  margin: 96px auto 0;
+  padding: 0 16px;
+}
+.highlight-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.highlight {
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.highlight header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.highlight-project {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 0;
+}
+.highlight-project b {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.highlight-project:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.highlight p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.highlight-source {
+  font-size: 12px;
+  color: var(--muted);
+}
+.highlight-source:hover {
+  color: var(--text-2);
+}
+.status {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+}
+.status-launched {
+  background: #e6f6f1;
+  color: #0f7b5f;
+}
+.status-in-progress {
+  background: #eef0ff;
+  color: #4f46b8;
+}
+.status-announced {
+  background: #f3f4f6;
+  color: var(--nav);
+}
+.highlight-note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.highlight-skeleton {
+  height: 168px;
+  background: linear-gradient(90deg, #f6f7f9, #f0f2f4, #f6f7f9);
+  border: 0;
+}
+
 /* ---------- Home columns ---------- */
 .home-row {
   display: grid;
   grid-template-columns: repeat(3, 260px);
   gap: 72px;
   justify-content: center;
-  margin: 130px auto 40px;
+  margin: 96px auto 40px;
   padding: 0 16px;
 }
 .col-title {
@@ -373,6 +460,18 @@ a.list-item:hover b {
   .home-row {
     grid-template-columns: repeat(2, minmax(0, 300px));
     gap: 48px;
+  }
+}
+@media (max-width: 767px) {
+  .highlights {
+    margin-top: 56px;
+  }
+  .highlight-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .highlight-skeleton {
+    height: 120px;
   }
 }
 @media (max-width: 639px) {

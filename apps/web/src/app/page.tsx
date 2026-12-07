@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SearchBox } from "@/components/SearchBox";
 import { CoinLogo } from "@/components/CoinLogo";
+import { Highlights, HighlightsSkeleton } from "@/components/Highlights";
 import { getMarkets } from "@/lib/market/coingecko";
 import { FEATURED, POPULAR_COMPARISONS, QUICK_CHIPS, projectBySlug, type Project } from "@/lib/projects";
 import { formatPct, formatUsd } from "@/lib/format";
@@ -28,6 +29,10 @@ export default function Home() {
             <ChipsWithLogos />
           </Suspense>
         </section>
+
+        <Suspense fallback={<HighlightsSkeleton />}>
+          <Highlights />
+        </Suspense>
 
         <section className="home-row">
           <div>
