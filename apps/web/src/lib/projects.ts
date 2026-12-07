@@ -1,27 +1,30 @@
 /**
- * Hand-picked projects SimplyChain covers today.
- * `slug` is our URL (/projects/icp); `coingeckoId` is the market-data key.
+ * SimplyChain covers the 70 largest coins by market cap, stablecoins excluded (see lib/coins).
+ * Every covered coin gets a profile looked up automatically; nothing has to be written per coin.
  *
- * The plain-language text (summary, tokenUse) is written by SimplyChain, not copied from
- * project marketing. Data-source ids say where each project's free data lives.
+ * The few projects below were reviewed by hand. Their plain-language text (summary, tokenUse,
+ * utility) and data ids take precedence over the automatic lookups. They're optional improvements,
+ * not a list of what we cover.
  */
 export type TokenUtility = "required" | "partial" | "governance";
 
 export type Project = {
-  slug: string;
+  slug: string; // our URL: /projects/icp for reviewed projects, the CoinGecko id for the others
   coingeckoId: string;
   name: string;
   ticker: string;
   category: string; // peer group
-  summary: string; // what it does, in one or two plain sentences
-  tokenUse: string; // what the token is for
-  utility: TokenUtility; // is the token needed to use the network?
+  summary: string; // what it does, in one or two plain sentences ("" when unknown)
+  summarySource?: "simplychain" | "coingecko";
+  tokenUse?: string; // what the token is for (reviewed projects only)
+  utility?: TokenUtility; // is the token needed to use the network? (reviewed projects only)
   github?: string; // main official repository, "owner/repo"
   defillamaChain?: string; // chain name on DeFiLlama (for TVL)
   defillamaFees?: string; // fees/revenue slug on DeFiLlama
   blogFeed?: string; // official blog RSS feed, used for the weekly highlights
 };
 
+/** Hand-reviewed projects (the text is written by SimplyChain, not copied from project marketing). */
 export const PROJECTS: Project[] = [
   {
     slug: "icp",
@@ -113,8 +116,13 @@ export const FEATURED = ["icp", "hbar", "eth"];
 export const POPULAR_COMPARISONS: [string, string][] = [
   ["icp", "hbar"],
   ["eth", "sol"],
-  ["link", "band"],
+  ["sol", "sui"],
 ];
+
+/** Display ticker for a slug in fixed lists: the reviewed ticker, or the slug upper-cased. */
+export function tickerForSlug(slug: string): string {
+  return projectBySlug(slug)?.ticker ?? slug.toUpperCase();
+}
 
 export function projectBySlug(slug: string): Project | undefined {
   return PROJECTS.find((p) => p.slug === slug);

@@ -5,7 +5,7 @@ import { SearchBox } from "@/components/SearchBox";
 import { CoinLogo } from "@/components/CoinLogo";
 import { Highlights, HighlightsSkeleton } from "@/components/Highlights";
 import { getMarkets } from "@/lib/market/coingecko";
-import { FEATURED, POPULAR_COMPARISONS, QUICK_CHIPS, projectBySlug, type Project } from "@/lib/projects";
+import { FEATURED, POPULAR_COMPARISONS, QUICK_CHIPS, projectBySlug, tickerForSlug, type Project } from "@/lib/projects";
 import { formatPct, formatUsd } from "@/lib/format";
 import type { MarketSnapshot } from "@/lib/market/types";
 
@@ -51,12 +51,10 @@ export default function Home() {
           <div>
             <h2 className="col-title">Compare</h2>
             {POPULAR_COMPARISONS.map(([a, b]) => {
-              const pa = projectBySlug(a)!;
-              const pb = projectBySlug(b)!;
               return (
                 <Link key={`${a}-${b}`} href={`/compare/${a}-vs-${b}`} className="list-item">
                   <span>
-                    <b>{pa.ticker}</b> vs <b>{pb.ticker}</b>
+                    <b>{tickerForSlug(a)}</b> vs <b>{tickerForSlug(b)}</b>
                   </span>
                   <span aria-hidden>→</span>
                 </Link>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CoinLogo } from "@/components/CoinLogo";
 import { getMarkets } from "@/lib/market/coingecko";
 import { getWeeklyHighlights, type HighlightStatus } from "@/lib/news";
-import { projectBySlug } from "@/lib/projects";
+import { coingeckoIdForSlug, tickerForSlug } from "@/lib/projects";
 
 const STATUS_LABEL: Record<HighlightStatus, string> = {
   launched: "Live",
@@ -17,7 +17,7 @@ export async function Highlights() {
   const highlights = await getWeeklyHighlights();
   if (!highlights || highlights.items.length === 0) return null;
 
-  const ids = highlights.items.map((h) => projectBySlug(h.slug)?.coingeckoId).filter((x): x is string => !!x);
+  const ids = highlights.items.map((h) => coingeckoIdForSlug(h.slug));
   const markets = new Map(((await getMarkets(ids)) ?? []).map((m) => [m.id, m]));
 
   return (
@@ -27,12 +27,11 @@ export async function Highlights() {
       </h2>
       <div className="highlight-list">
         {highlights.items.map((h) => {
-          const p = projectBySlug(h.slug);
           return (
             <article key={h.slug} className="highlight">
               <header>
                 <Link href={`/projects/${h.slug}`} className="highlight-project">
-                  <CoinLogo src={p ? markets.get(p.coingeckoId)?.image : null} ticker={p?.ticker ?? h.projectName} size={22} />
+                  <CoinLogo src={markets.get(coingeckoIdForSlug(h.slug))?.image} ticker={tickerForSlug(h.slug)} size={22} />
                   <b>{h.projectName}</b>
                 </Link>
                 <span className={`status status-${h.status.replace(" ", "-")}`}>{STATUS_LABEL[h.status]}</span>
