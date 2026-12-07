@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T04:59:11.213Z",
+  "generatedAt": "2026-12-07T05:16:00.989Z",
   "coins": [
     {
       "coingeckoId": "bitcoin",
@@ -90,19 +90,19 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "whitebit",
-      "slug": "whitebit",
-      "name": "WhiteBIT Coin",
-      "ticker": "WBT",
-      "github": null,
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "chainlink",
       "slug": "link",
       "name": "Chainlink",
       "ticker": "LINK",
       "github": "smartcontractkit/chainlink",
+      "blogFeed": null
+    },
+    {
+      "coingeckoId": "whitebit",
+      "slug": "whitebit",
+      "name": "WhiteBIT Coin",
+      "ticker": "WBT",
+      "github": null,
       "blogFeed": null
     },
     {
@@ -178,20 +178,20 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "sui",
-      "slug": "sui",
-      "name": "Sui",
-      "ticker": "SUI",
-      "github": "MystenLabs/sui",
-      "blogFeed": "https://www.sui.io/blog/rss.xml"
-    },
-    {
       "coingeckoId": "uniswap",
       "slug": "uniswap",
       "name": "Uniswap",
       "ticker": "UNI",
       "github": "Uniswap/v3-core",
       "blogFeed": null
+    },
+    {
+      "coingeckoId": "sui",
+      "slug": "sui",
+      "name": "Sui",
+      "ticker": "SUI",
+      "github": "MystenLabs/sui",
+      "blogFeed": "https://www.sui.io/blog/rss.xml"
     },
     {
       "coingeckoId": "ondo-us-dollar-yield",
@@ -330,18 +330,18 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "just",
-      "slug": "just",
-      "name": "JUST",
-      "ticker": "JST",
-      "github": null,
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "venice-token",
       "slug": "venice-token",
       "name": "Venice Token",
       "ticker": "VVV",
+      "github": null,
+      "blogFeed": null
+    },
+    {
+      "coingeckoId": "just",
+      "slug": "just",
+      "name": "JUST",
+      "ticker": "JST",
       "github": null,
       "blogFeed": null
     },
@@ -402,19 +402,19 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "mantle",
-      "slug": "mantle",
-      "name": "Mantle",
-      "ticker": "MNT",
-      "github": "mantlenetworkio/mantle-tutorial",
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "bitget-token",
       "slug": "bitget-token",
       "name": "Bitget Token",
       "ticker": "BGB",
       "github": "BitgetLimited/proof-of-reserves",
+      "blogFeed": null
+    },
+    {
+      "coingeckoId": "mantle",
+      "slug": "mantle",
+      "name": "Mantle",
+      "ticker": "MNT",
+      "github": "mantlenetworkio/mantle-tutorial",
       "blogFeed": null
     },
     {
@@ -482,20 +482,20 @@
       "blogFeed": "https://blog.arbitrum.foundation/rss/"
     },
     {
-      "coingeckoId": "ethereum-classic",
-      "slug": "ethereum-classic",
-      "name": "Ethereum Classic",
-      "ticker": "ETC",
-      "github": "ethereumclassic/ethereumclassic.github.io",
-      "blogFeed": "http://ethereumclassic.org/rss.xml"
-    },
-    {
       "coingeckoId": "gatechain-token",
       "slug": "gatechain-token",
       "name": "Gate",
       "ticker": "GT",
       "github": "gatechain/node-binary",
       "blogFeed": null
+    },
+    {
+      "coingeckoId": "ethereum-classic",
+      "slug": "ethereum-classic",
+      "name": "Ethereum Classic",
+      "ticker": "ETC",
+      "github": "ethereumclassic/ethereumclassic.github.io",
+      "blogFeed": "http://ethereumclassic.org/rss.xml"
     },
     {
       "coingeckoId": "kaspa",
@@ -554,12 +554,12 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "pi-network",
-      "slug": "pi-network",
-      "name": "Pi Network",
-      "ticker": "PI",
-      "github": "pi-apps/pi-platform-docs",
-      "blogFeed": "https://minepi.com/feed/"
+      "coingeckoId": "beldex",
+      "slug": "beldex",
+      "name": "Beldex",
+      "ticker": "BDX",
+      "github": "Beldex-Coin/beldex",
+      "blogFeed": null
     }
   ],
   "highlights": {
@@ -602,7 +602,7 @@
       }
     ],
     "method": "keywords",
-    "generatedAt": "2026-12-07T04:59:07.433Z"
+    "generatedAt": "2026-12-07T05:15:58.005Z"
   },
   "events": {
     "items": [
@@ -623,7 +623,7 @@
       }
     ],
     "method": "keywords",
-    "generatedAt": "2026-12-07T04:59:07.434Z",
+    "generatedAt": "2026-12-07T05:15:58.005Z",
     "projects": [
       "Bitcoin",
       "Ethereum",
@@ -636,8 +636,8 @@
       "Zcash",
       "LEO Token",
       "Dogecoin",
-      "WhiteBIT Coin",
       "Chainlink",
+      "WhiteBIT Coin",
       "Monero",
       "Cardano",
       "Stellar",
@@ -647,8 +647,8 @@
       "Canton",
       "Litecoin",
       "Avalanche",
-      "Sui",
       "Uniswap",
+      "Sui",
       "Ondo US Dollar Yield",
       "Bitway",
       "Gram (prev. Toncoin)",
@@ -666,8 +666,8 @@
       "Rain",
       "Aave",
       "Ethena",
-      "JUST",
       "Venice Token",
+      "JUST",
       "MemeCore",
       "HTX DAO",
       "Ondo",
@@ -675,8 +675,8 @@
       "Sky",
       "Aster",
       "Pieverse",
-      "Mantle",
       "Bitget Token",
+      "Mantle",
       "Internet Computer",
       "Polkadot",
       "Morpho",
@@ -685,8 +685,8 @@
       "Invesco Short Duration US Government Securities Fund",
       "Midnight",
       "Arbitrum",
-      "Ethereum Classic",
       "Gate",
+      "Ethereum Classic",
       "Kaspa",
       "Jupiter",
       "POL (ex-MATIC)",
@@ -694,7 +694,7 @@
       "Janus Henderson Anemoy AAA CLO Fund",
       "Render",
       "Cosmos Hub",
-      "Pi Network"
+      "Beldex"
     ]
   }
 }
