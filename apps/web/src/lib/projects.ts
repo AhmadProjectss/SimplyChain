@@ -111,7 +111,6 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const QUICK_CHIPS = ["icp", "hbar", "eth", "link"];
 export const FEATURED = ["icp", "hbar", "eth"];
 export const POPULAR_COMPARISONS: [string, string][] = [
   ["icp", "hbar"],

@@ -5,11 +5,11 @@ import { SearchBox } from "@/components/SearchBox";
 import { CoinLogo } from "@/components/CoinLogo";
 import { Highlights, HighlightsSkeleton } from "@/components/Highlights";
 import { getMarkets } from "@/lib/market/coingecko";
-import { FEATURED, POPULAR_COMPARISONS, QUICK_CHIPS, projectBySlug, tickerForSlug, type Project } from "@/lib/projects";
+import { FEATURED, POPULAR_COMPARISONS, projectBySlug, tickerForSlug, type Project } from "@/lib/projects";
 import { formatPct, formatUsd } from "@/lib/format";
 import type { MarketSnapshot } from "@/lib/market/types";
 
-const homeSlugs = [...new Set([...QUICK_CHIPS, ...FEATURED, ...POPULAR_COMPARISONS.flat()])];
+const homeSlugs = [...new Set([...FEATURED, ...POPULAR_COMPARISONS.flat()])];
 const homeProjects = homeSlugs.map((s) => projectBySlug(s)).filter((p): p is Project => !!p);
 
 async function loadHomeMarkets(): Promise<Map<string, MarketSnapshot>> {
@@ -25,9 +25,6 @@ export default function Home() {
         <section className="hero">
           <h1>Crypto, made simple.</h1>
           <SearchBox />
-          <Suspense fallback={<Chips markets={new Map()} />}>
-            <ChipsWithLogos />
-          </Suspense>
         </section>
 
         <Suspense fallback={<HighlightsSkeleton />}>
@@ -64,26 +61,6 @@ export default function Home() {
         </section>
       </main>
     </>
-  );
-}
-
-async function ChipsWithLogos() {
-  return <Chips markets={await loadHomeMarkets()} />;
-}
-
-function Chips({ markets }: { markets: Map<string, MarketSnapshot> }) {
-  return (
-    <nav className="chips" aria-label="Popular projects">
-      {QUICK_CHIPS.map((slug) => {
-        const p = projectBySlug(slug)!;
-        return (
-          <Link key={slug} href={`/projects/${slug}`} className="chip">
-            <CoinLogo src={markets.get(p.coingeckoId)?.image} ticker={p.ticker} size={22} />
-            {p.ticker}
-          </Link>
-        );
-      })}
-    </nav>
   );
 }
 

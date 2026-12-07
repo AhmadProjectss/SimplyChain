@@ -181,28 +181,6 @@ a {
   color: var(--muted);
 }
 
-/* ---------- Chips ---------- */
-.chips {
-  display: flex;
-  gap: 12px;
-  margin-top: 22px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px 7px 8px;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-pill);
-  font-size: 14px;
-  color: var(--text-2);
-}
-.chip:hover {
-  background: var(--hover);
-}
-
 /* ---------- Coin logo ---------- */
 .coin-logo {
   flex: none;
@@ -639,17 +617,6 @@ a.list-item:hover b {
   }
   .search-results {
     top: 62px;
-  }
-  .chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    justify-content: flex-start;
-    max-width: 100%;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-  .chip {
-    flex: none;
   }
   .home-row {
     grid-template-columns: 1fr;
