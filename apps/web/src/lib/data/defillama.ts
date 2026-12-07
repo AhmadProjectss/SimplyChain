@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife } from "@/lib/cache";
 
 /**
  * DeFiLlama open API: free, no key. https://api.llama.fi

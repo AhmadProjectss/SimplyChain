@@ -1,4 +1,5 @@
 import type { Candidate } from "@/lib/news/collect";
+import { mapLimit } from "@/lib/util/pool";
 
 /**
  * Many blog feeds carry only a one-line summary, and the date of an upgrade or vote is in the article itself.
@@ -19,13 +20,11 @@ export async function withArticleText(candidates: Candidate[]): Promise<Candidat
     counts.set(c.slug, n + 1);
     toRead.add(c.id);
   }
-  return Promise.all(
-    candidates.map(async (c) => {
-      if (!toRead.has(c.id)) return c;
-      const text = await articleText(c.url);
-      return text && text.length > c.excerpt.length ? { ...c, excerpt: text.slice(0, 20_000) } : c;
-    }),
-  );
+  return mapLimit(candidates, 8, async (c) => {
+    if (!toRead.has(c.id)) return c;
+    const text = await articleText(c.url);
+    return text && text.length > c.excerpt.length ? { ...c, excerpt: text.slice(0, 20_000) } : c;
+  });
 }
 
 async function articleText(url: string): Promise<string | null> {

@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife } from "@/lib/cache";
 import { cgFetch } from "@/lib/market/coingecko";
 
 /**
@@ -186,7 +186,10 @@ async function getRepo(fullName: string): Promise<GhRepo | null> {
 
 // ---------- Blog feed ----------
 
-/** The project's blog RSS/Atom feed, found from its website. Only feeds with a post in the last 6 months count. */
+/**
+ * The project's blog RSS/Atom feed, found from its website. Only feeds with a post in the last 6 months count,
+ * and not news wires (some sites, often exchanges, link a feed of general crypto news, dozens of items a day).
+ */
 async function findBlogFeed(homepages: string[]): Promise<string | null> {
   "use cache";
   cacheLife(WEEK);
@@ -246,7 +249,8 @@ async function isActiveFeed(url: string): Promise<boolean> {
   const xml = await getText(url);
   if (!xml || !/<(item|entry)[\s>]/.test(xml)) return false;
   const dates = [...xml.matchAll(/<(pubDate|published|updated)>([^<]+)</g)].map((m) => Date.parse(m[2])).filter(Number.isFinite);
-  return dates.length > 0 && Math.max(...dates) > Date.now() - 183 * 86_400_000;
+  const lastWeek = dates.filter((d) => d > Date.now() - 7 * 86_400_000).length;
+  return dates.length > 0 && Math.max(...dates) > Date.now() - 183 * 86_400_000 && lastWeek <= 15;
 }
 
 // ---------- DeFiLlama ----------

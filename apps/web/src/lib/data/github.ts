@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife } from "@/lib/cache";
 
 /**
  * GitHub REST API: free. Without a token: 60 requests/hour; set GITHUB_TOKEN

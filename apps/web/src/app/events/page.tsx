@@ -6,7 +6,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CoinLogo } from "@/components/CoinLogo";
 import { getUpcomingEvents, type EventKind, type UpcomingEvent } from "@/lib/events";
 import { getMarkets } from "@/lib/market/coingecko";
-import { coingeckoIdForSlug, tickerForSlug } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Upcoming events",
@@ -61,7 +60,7 @@ async function EventList() {
   const today = new Date().toISOString().slice(0, 10);
   const thisMonth = today.slice(0, 7);
   const items = data.items.filter((e) => (e.precision === "month" ? e.date.slice(0, 7) >= thisMonth : e.date >= today));
-  const markets = new Map(((await getMarkets([...new Set(items.map((e) => coingeckoIdForSlug(e.slug)))])) ?? []).map((m) => [m.id, m]));
+  const markets = new Map(((await getMarkets([...new Set(items.map((e) => e.coingeckoId))])) ?? []).map((m) => [m.id, m]));
 
   const months = new Map<string, UpcomingEvent[]>();
   for (const e of items) months.set(e.date.slice(0, 7), [...(months.get(e.date.slice(0, 7)) ?? []), e]);
@@ -93,7 +92,7 @@ async function EventList() {
                   <div className="event-body">
                     <div className="event-meta">
                       <Link href={`/projects/${e.slug}`} className="event-project">
-                        <CoinLogo src={markets.get(coingeckoIdForSlug(e.slug))?.image} ticker={tickerForSlug(e.slug)} size={20} />
+                        <CoinLogo src={markets.get(e.coingeckoId)?.image} ticker={e.ticker} size={20} />
                         <b>{e.projectName}</b>
                       </Link>
                       <span className="event-kind">{KIND_LABEL[e.kind]}</span>
@@ -118,8 +117,10 @@ async function EventList() {
         {data.method === "ai"
           ? "Found by AI in official blogs, code release notes and GitHub milestones, and checked against the source text."
           : "Found automatically in official blogs and GitHub milestones."}{" "}
-        Sources read so far: {data.projects.join(", ")}. More of the top 70 coins will follow. Token unlock schedules
-        aren’t included yet: the free sources we use don’t publish them.
+        {data.projects.length > 10
+          ? `Sources read: the ${data.projects.length} coins we cover, updated weekly (on ${posted.format(new Date(data.generatedAt))}).`
+          : `Sources read so far: ${data.projects.join(", ")}.`}{" "}
+        Token unlock schedules aren’t included: the free sources we use don’t publish them.
       </p>
     </>
   );

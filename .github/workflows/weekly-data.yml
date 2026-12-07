@@ -1,0 +1,54 @@
+# Weekly data job: collects the highlights and upcoming events for all covered coins and commits
+# apps/web/data/weekly.json, which the site reads. See apps/web/scripts/weekly-data.ts.
+name: Weekly data
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # every Monday, 06:00 UTC
+  workflow_dispatch: {} # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write # to commit the data file
+
+concurrency:
+  group: weekly-data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - run: npm ci
+
+      - name: Collect this week's data
+        run: npm run weekly-data
+        env:
+          # Repository secrets (Settings → Secrets and variables → Actions). Only the CoinGecko key is
+          # strongly recommended; without the Claude key, highlights and events use the keyword fallback.
+          COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # provided by GitHub automatically
+
+      - name: Commit the data file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/weekly.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Weekly data update"
+          git push
