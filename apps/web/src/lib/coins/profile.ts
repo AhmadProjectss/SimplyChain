@@ -24,6 +24,7 @@ export type AutoProfile = {
 
 const WEEK = { stale: 3600, revalidate: 7 * 86_400, expire: 30 * 86_400 };
 const UA = "SimplyChain/0.1 (crypto research site)";
+const TIMEOUT = 15_000; // a slow source must not hold up the page
 
 type CgCoin = {
   id: string;
@@ -125,31 +126,62 @@ function peerGroup(categories: string[]): string {
 
 // ---------- GitHub ----------
 
-type GhRepo = { name: string; full_name: string; fork: boolean; archived: boolean; stargazers_count: number };
+type GhRepo = { full_name: string; fork: boolean; archived: boolean; stargazers_count: number; pushed_at: string };
 
-/** "owner/repo" from CoinGecko's links; for an organisation link, its most-starred active repository. */
+const YEAR_MS = 365 * 86_400_000;
+const isActive = (r: GhRepo) => !r.archived && Date.parse(r.pushed_at) > Date.now() - YEAR_MS;
+const byStars = (a: GhRepo, b: GhRepo) => b.stargazers_count - a.stargazers_count;
+
+function ghHeaders(): Record<string, string> {
+  const h: Record<string, string> = { accept: "application/vnd.github+json", "user-agent": UA };
+  if (process.env.GITHUB_TOKEN) h.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  return h;
+}
+
+/**
+ * The project's main code repository, as "owner/repo".
+ * CoinGecko's repo links are often out of date (old, archived or moved repositories), so each listed repo is
+ * checked on GitHub, in the order CoinGecko lists them (the first is usually the main one):
+ * 1. the first listed repo that is active (not archived, code pushed in the last year). Forks count here:
+ *    some projects, like Litecoin, are forks of another chain's code;
+ * 2. else the first listed repo that isn't archived, even if quiet (low activity is an honest signal);
+ * 3. else the owner's most-starred active repo that isn't a fork.
+ */
 async function findMainRepo(urls: string[]): Promise<string | null> {
+  "use cache";
+  cacheLife(WEEK);
+  const listed: string[] = [];
+  const owners: string[] = [];
   for (const url of urls) {
     const m = /github\.com\/([\w.-]+)(?:\/([\w.-]+))?/i.exec(url);
     if (!m) continue;
-    if (m[2]) return `${m[1]}/${m[2].replace(/\.git$/, "")}`;
-    return mostStarredRepo(m[1]);
+    if (!owners.includes(m[1])) owners.push(m[1]);
+    if (m[2]) listed.push(`${m[1]}/${m[2].replace(/\.git$/, "")}`);
+  }
+
+  const repos = (await Promise.all(listed.slice(0, 6).map(getRepo))).filter((r): r is GhRepo => !!r);
+  // GitHub follows renames, so full_name is the repo's current name.
+  const best = repos.find(isActive) ?? repos.find((r) => !r.archived);
+  if (best) return best.full_name;
+
+  for (const owner of owners.slice(0, 2)) {
+    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(owner)}/repos?per_page=100&sort=pushed`, {
+      headers: ghHeaders(),
+      signal: AbortSignal.timeout(TIMEOUT),
+    });
+    if (res.status === 404) continue;
+    if (!res.ok) throw new Error(`GitHub ${res.status}`);
+    const top = ((await res.json()) as GhRepo[]).filter((r) => !r.fork && isActive(r)).sort(byStars)[0];
+    if (top) return top.full_name;
   }
   return null;
 }
 
-async function mostStarredRepo(owner: string): Promise<string | null> {
-  "use cache";
-  cacheLife(WEEK);
-  const headers: Record<string, string> = { accept: "application/vnd.github+json", "user-agent": UA };
-  if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const res = await fetch(`https://api.github.com/users/${encodeURIComponent(owner)}/repos?per_page=100&sort=pushed`, {
-    headers,
-  });
+async function getRepo(fullName: string): Promise<GhRepo | null> {
+  const res = await fetch(`https://api.github.com/repos/${fullName}`, { headers: ghHeaders(), signal: AbortSignal.timeout(TIMEOUT) });
+  if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GitHub ${res.status}`);
-  const repos = ((await res.json()) as GhRepo[]).filter((r) => !r.fork && !r.archived);
-  repos.sort((a, b) => b.stargazers_count - a.stargazers_count);
-  return repos[0]?.full_name ?? null;
+  return (await res.json()) as GhRepo;
 }
 
 // ---------- Blog feed ----------
@@ -224,7 +256,7 @@ type LlamaChain = { name: string; gecko_id: string | null };
 async function fetchLlamaChains(): Promise<LlamaChain[]> {
   "use cache";
   cacheLife({ stale: 3600, revalidate: 86_400, expire: 7 * 86_400 });
-  const res = await fetch("https://api.llama.fi/v2/chains");
+  const res = await fetch("https://api.llama.fi/v2/chains", { signal: AbortSignal.timeout(TIMEOUT) });
   if (!res.ok) throw new Error(`DeFiLlama ${res.status}`);
   return ((await res.json()) as LlamaChain[]).map((c) => ({ name: c.name, gecko_id: c.gecko_id }));
 }
@@ -239,6 +271,7 @@ async function findDefiLlama(id: string, name: string): Promise<{ chain: string 
   for (const slug of tries) {
     const res = await fetch(
       `https://api.llama.fi/summary/fees/${slug}?dataType=dailyFees&excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`,
+      { signal: AbortSignal.timeout(TIMEOUT) },
     );
     if (!res.ok) continue;
     const summary = (await res.json().catch(() => null)) as { gecko_id?: string | null } | null;
