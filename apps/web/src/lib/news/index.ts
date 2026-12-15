@@ -25,7 +25,7 @@ export async function getWeeklyHighlights(): Promise<Highlights | null> {
 
 async function loadHighlights(): Promise<Highlights> {
   "use cache";
-  const saved = savedWeeklyData(Date.now());
+  const saved = await savedWeeklyData(Date.now());
   if (saved) {
     cacheLife({ stale: 3600, revalidate: 3600, expire: 86_400 });
     return saved.highlights;
