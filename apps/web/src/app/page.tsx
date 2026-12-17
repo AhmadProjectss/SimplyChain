@@ -4,6 +4,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SearchBox } from "@/components/SearchBox";
 import { CoinLogo } from "@/components/CoinLogo";
 import { Highlights, HighlightsSkeleton } from "@/components/Highlights";
+import { Latest, LatestSkeleton } from "@/components/Latest";
+import { COVERAGE_SIZE } from "@/lib/coins";
 import { getMarkets } from "@/lib/market/coingecko";
 import { FEATURED, POPULAR_COMPARISONS, projectBySlug, tickerForSlug, type Project } from "@/lib/projects";
 import { formatPct, formatUsd } from "@/lib/format";
@@ -37,13 +39,15 @@ export default function Home() {
             <Suspense fallback={<Skeletons />}>
               <Featured />
             </Suspense>
+            <Link href="/projects" className="col-more">
+              All {COVERAGE_SIZE} projects →
+            </Link>
           </div>
           <div>
             <h2 className="col-title">Latest</h2>
-            <p className="empty-note">
-              Sourced research updates are on the way. Each one will show its source, its date and how far it has
-              really progressed.
-            </p>
+            <Suspense fallback={<LatestSkeleton />}>
+              <Latest />
+            </Suspense>
           </div>
           <div>
             <h2 className="col-title">Compare</h2>

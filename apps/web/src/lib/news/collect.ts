@@ -25,9 +25,10 @@ const EXCERPT_CHARS = 500;
 const UA = "SimplyChain/0.1 (crypto research site; weekly highlights)";
 
 /**
- * The projects whose news we collect. For now: the hand-reviewed projects, whose sources are known up front.
+ * The projects whose news we collect live (when the weekly file is missing or stale): the hand-reviewed projects,
+ * whose sources are known up front.
  * Looking up sources for all covered coins takes minutes on free rate limits, longer than a page request may
- * run, so that needs a separate weekly background job (planned).
+ * run, so the weekly data job (scripts/weekly-data.ts) covers them instead.
  */
 export async function newsProjects(): Promise<Project[]> {
   return PROJECTS;
@@ -126,7 +127,7 @@ async function fromReleases(p: Project, opts: TextOptions): Promise<Candidate[]>
       title: `${p.name} software release ${r.name?.trim() || r.tag_name}`,
       url: r.html_url,
       publishedAt: r.published_at!,
-      excerpt: clip(markdownToText(r.body ?? "").replace(/s+/g, " ").trim(), opts.excerptChars),
+      excerpt: clip(markdownToText(r.body ?? "").replace(/\s+/g, " ").trim(), opts.excerptChars),
     }));
 }
 
