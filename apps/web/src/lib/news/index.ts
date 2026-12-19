@@ -40,7 +40,7 @@ export async function getLatestUpdates(): Promise<LatestUpdates | null> {
 
 async function loadHighlights(): Promise<Highlights> {
   "use cache";
-  const saved = savedWeeklyData(Date.now());
+  const saved = await savedWeeklyData(Date.now());
   if (saved) {
     cacheLife({ stale: 3600, revalidate: 3600, expire: 86_400 });
     return saved.highlights;
@@ -50,7 +50,7 @@ async function loadHighlights(): Promise<Highlights> {
 
 async function loadLatest(): Promise<LatestUpdates> {
   "use cache";
-  const saved = savedWeeklyData(Date.now());
+  const saved = await savedWeeklyData(Date.now());
   // Files written before the job saved "latest" don't have it: collect live until the next run.
   if (saved?.latest) {
     cacheLife({ stale: 3600, revalidate: 3600, expire: 86_400 });

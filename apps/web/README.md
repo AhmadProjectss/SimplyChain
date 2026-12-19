@@ -61,6 +61,37 @@ too long for a page request, so a job does it ahead of time and saves `data/week
 - **Keys on GitHub:** add them as repository secrets (Settings → Secrets and variables → Actions):
   `COINGECKO_DEMO_API_KEY` (strongly recommended) and optionally `ANTHROPIC_API_KEY`. The GitHub token is provided automatically.
 - **By hand:** `npm run weekly-data` from `apps/web` (uses the keys in `.env.local`).
+
+## PostgreSQL (optional)
+
+When `DATABASE_URL` is set, the weekly job also saves each run to PostgreSQL, and the site reads the newest run
+from there. Without it, everything works from `data/weekly.json` as before; if the database is unreachable, the
+site falls back to the file too.
+
+**Tables** (`db/migrations/001_weekly_data.sql`)
+
+| Table | What it holds |
+|---|---|
+| `weekly_runs` | One row per run: when, how long it took, how many coins, and the highlights, latest updates and events as JSONB. Old weeks are kept for history. |
+| `coins` | Every coin the job has covered, upserted each run (name, ticker, category, links), with first and last seen dates. |
+| `weekly_run_coins` | Which coins each run covered and their market-cap position that week, to compare coverage and ranks week to week. |
+
+Each run is saved in one transaction, so a failure never leaves half a week in the database.
+
+**Set it up**
+
+1. Create a database. A free one from [Neon](https://neon.tech) or [Supabase](https://supabase.com) works, or a local
+   PostgreSQL 14+. Copy its connection string.
+2. Add it to `apps/web/.env.local`:
+   ```
+   DATABASE_URL=postgresql://user:password@host/dbname
+   ```
+3. Create the tables: `npm run db:migrate` from `apps/web`. Safe to run again: each migration runs once.
+4. For the weekly job on GitHub, add the same string as a repository secret named `DATABASE_URL`. The workflow
+   then runs the migrations and saves each run.
+5. Where the site is hosted, set `DATABASE_URL` in its environment variables too.
+
+New schema changes go in a new numbered file in `db/migrations` (`002_...sql`); never edit one that has been applied.
 - If the file is missing or more than 10 days old, the site falls back to collecting live for the hand-reviewed projects.
 
 ## Where things are

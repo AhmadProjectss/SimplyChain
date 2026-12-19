@@ -31,7 +31,7 @@ export async function getUpcomingEvents(): Promise<UpcomingEvents | null> {
 
 async function loadEvents(): Promise<UpcomingEvents> {
   "use cache";
-  const saved = savedWeeklyData(Date.now());
+  const saved = await savedWeeklyData(Date.now());
   if (saved) {
     cacheLife({ stale: 3600, revalidate: 3600, expire: 86_400 });
     return saved.events;

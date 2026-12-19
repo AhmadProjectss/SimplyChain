@@ -14,7 +14,8 @@ import { buildEvents } from "@/lib/events";
 import { buildNews } from "@/lib/news";
 import type { Project } from "@/lib/projects";
 import { mapLimit } from "@/lib/util/pool";
-import type { WeeklyData } from "@/lib/weekly-data";
+import { closePool, getPool } from "@/lib/db";
+import { saveWeeklyRun, type WeeklyData } from "@/lib/weekly-data";
 
 process.env.SIMPLYCHAIN_JOB = "1"; // no Next cache here (see lib/cache.ts)
 try {
@@ -73,11 +74,27 @@ async function main() {
   };
   writeFileSync(OUT, JSON.stringify(data, null, 2) + "\n");
   console.log(
-    `[job] saved ${highlights.items.length} highlights, ${latest.items.length} latest updates and ${events.items.length} events in ${Math.round((Date.now() - started) / 1000)}s`,
+    `[job] saved ${highlights.items.length} highlights, ${latest.items.length} latest updates and ${events.items.length} events to ${OUT}`,
   );
+
+  if (getPool()) {
+    // The file is already saved and is what the site falls back to, so a database problem must not stop
+    // the workflow from committing it. It shows as a warning on the run instead.
+    try {
+      const runId = await saveWeeklyRun({ ...data, latest }, Date.now() - started);
+      console.log(`[job] saved run ${runId} to PostgreSQL`);
+    } catch (err) {
+      console.log(`::warning title=PostgreSQL save failed::${(err as Error).message}`);
+    }
+  } else {
+    console.log("[job] DATABASE_URL not set: skipped PostgreSQL");
+  }
+  console.log(`[job] done in ${Math.round((Date.now() - started) / 1000)}s`);
 }
 
-main().catch((err) => {
-  console.error("[job] failed:", err);
-  process.exit(1);
-});
+main()
+  .catch((err) => {
+    console.error("[job] failed:", err);
+    process.exitCode = 1;
+  })
+  .finally(closePool);
