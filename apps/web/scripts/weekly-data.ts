@@ -1,5 +1,5 @@
 /**
- * Weekly data job: collects this week's highlights and the upcoming events for every covered coin
+ * Weekly data job: collects this week's highlights, the latest updates and the upcoming events for every covered coin
  * (the 70 largest, stablecoins excluded) and saves them to data/weekly.json, which the site reads.
  *
  * It takes several minutes (free API rate limits), far longer than a page request may run, so it runs
@@ -11,7 +11,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { getCoverage, getProject } from "@/lib/coins";
 import { buildEvents } from "@/lib/events";
-import { buildHighlights } from "@/lib/news";
+import { buildNews } from "@/lib/news";
 import type { Project } from "@/lib/projects";
 import { mapLimit } from "@/lib/util/pool";
 import { closePool, getPool } from "@/lib/db";
@@ -54,7 +54,7 @@ async function main() {
   const withRepo = projects.filter((p) => p.github).length;
   console.log(`[job] ${projects.length} profiles: ${withBlog} with a blog feed, ${withRepo} with a code repository`);
 
-  const highlights = await buildHighlights(projects);
+  const { highlights, latest } = await buildNews(projects);
   const events = await buildEvents(projects);
 
   const data: WeeklyData = {
@@ -64,20 +64,24 @@ async function main() {
       slug: p.slug,
       name: p.name,
       ticker: p.ticker,
+      category: p.category,
       github: p.github ?? null,
       blogFeed: p.blogFeed ?? null,
     })),
     highlights,
+    latest,
     events,
   };
   writeFileSync(OUT, JSON.stringify(data, null, 2) + "\n");
-  console.log(`[job] saved ${highlights.items.length} highlights and ${events.items.length} events to ${OUT}`);
+  console.log(
+    `[job] saved ${highlights.items.length} highlights, ${latest.items.length} latest updates and ${events.items.length} events to ${OUT}`,
+  );
 
   if (getPool()) {
     // The file is already saved and is what the site falls back to, so a database problem must not stop
     // the workflow from committing it. It shows as a warning on the run instead.
     try {
-      const runId = await saveWeeklyRun(data, Date.now() - started);
+      const runId = await saveWeeklyRun({ ...data, latest }, Date.now() - started);
       console.log(`[job] saved run ${runId} to PostgreSQL`);
     } catch (err) {
       console.log(`::warning title=PostgreSQL save failed::${(err as Error).message}`);

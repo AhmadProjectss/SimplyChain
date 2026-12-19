@@ -7,13 +7,14 @@ CREATE TABLE coins (
   slug           text        NOT NULL,
   name           text        NOT NULL,
   ticker         text        NOT NULL,
+  category       text,
   github         text,
   blog_feed      text,
   first_seen_at  timestamptz NOT NULL DEFAULT now(),
   last_seen_at   timestamptz NOT NULL DEFAULT now()
 );
 
--- One row per successful weekly run. Highlights and events keep the shape the site already reads,
+-- One row per successful weekly run. Highlights, latest updates and events keep the shape the site already reads,
 -- as JSONB, so a run can be read back in one query and old weeks stay available for history.
 CREATE TABLE weekly_runs (
   id            bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -21,6 +22,7 @@ CREATE TABLE weekly_runs (
   duration_ms   integer     NOT NULL CHECK (duration_ms >= 0),
   coin_count    integer     NOT NULL CHECK (coin_count >= 0),
   highlights    jsonb       NOT NULL,
+  latest        jsonb       NOT NULL,
   events        jsonb       NOT NULL,
   created_at    timestamptz NOT NULL DEFAULT now()
 );
@@ -31,11 +33,14 @@ CREATE INDEX coins_slug_idx ON coins (slug);
 -- The site always asks for the newest run.
 CREATE INDEX weekly_runs_generated_at_idx ON weekly_runs (generated_at DESC);
 
--- Which coins each run covered, so coverage can be compared week to week.
+-- Which coins each run covered, and their market-cap position that week (1 = largest),
+-- so coverage and ranks can be compared week to week.
 CREATE TABLE weekly_run_coins (
-  run_id        bigint NOT NULL REFERENCES weekly_runs (id) ON DELETE CASCADE,
-  coingecko_id  text   NOT NULL REFERENCES coins (coingecko_id),
-  PRIMARY KEY (run_id, coingecko_id)
+  run_id        bigint  NOT NULL REFERENCES weekly_runs (id) ON DELETE CASCADE,
+  coingecko_id  text    NOT NULL REFERENCES coins (coingecko_id),
+  position      integer NOT NULL CHECK (position >= 1),
+  PRIMARY KEY (run_id, coingecko_id),
+  UNIQUE (run_id, position)
 );
 
 CREATE INDEX weekly_run_coins_coin_idx ON weekly_run_coins (coingecko_id);

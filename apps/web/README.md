@@ -72,9 +72,9 @@ site falls back to the file too.
 
 | Table | What it holds |
 |---|---|
-| `weekly_runs` | One row per run: when, how long it took, how many coins, and the highlights and events as JSONB. Old weeks are kept for history. |
-| `coins` | Every coin the job has covered, upserted each run, with first and last seen dates. |
-| `weekly_run_coins` | Which coins each run covered, to compare coverage week to week. |
+| `weekly_runs` | One row per run: when, how long it took, how many coins, and the highlights, latest updates and events as JSONB. Old weeks are kept for history. |
+| `coins` | Every coin the job has covered, upserted each run (name, ticker, category, links), with first and last seen dates. |
+| `weekly_run_coins` | Which coins each run covered and their market-cap position that week, to compare coverage and ranks week to week. |
 
 Each run is saved in one transaction, so a failure never leaves half a week in the database.
 

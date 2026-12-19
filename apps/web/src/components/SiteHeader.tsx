@@ -10,9 +10,7 @@ export function SiteHeader() {
         <Logo />
       </Link>
       <nav className="site-nav" aria-label="Main">
-        <span className="soon" title="Coming soon">
-          Projects
-        </span>
+        <Link href="/projects">Projects</Link>
         <span className="soon" title="Coming soon">
           Compare
         </span>
