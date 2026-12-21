@@ -160,6 +160,7 @@ function text(html: string): string {
       }
       return ENTITIES[e.toLowerCase()] ?? m;
     })
+    .replace(/<[^>]+>/g, " ") // again: some feeds encode their HTML (&lt;div&gt;), which only becomes tags once decoded
     .replace(/\s+/g, " ")
     .trim();
 }

@@ -2,7 +2,7 @@ import { cacheLife } from "@/lib/cache";
 import type { Project } from "@/lib/projects";
 import { savedWeeklyData } from "@/lib/weekly-data";
 import { collectCandidates, newsProjects, type Candidate } from "./collect";
-import { judge, type Highlights } from "./judge";
+import { HIGHLIGHT_COUNT, judge, type Highlights } from "./judge";
 import { LATEST_DAYS, pickLatest, type LatestUpdates } from "./latest";
 
 export type { Highlight, Highlights, HighlightStatus } from "./judge";
@@ -76,14 +76,21 @@ export async function buildNews(projects: Project[], now = Date.now()): Promise<
   const all = await collectCandidates(projects, LATEST_DAYS, now);
   const latest = pickLatest(all, now);
 
-  // Highlights are this week's; a quiet week looks back two weeks rather than show nothing.
-  let candidates = all.filter((c) => Date.parse(c.publishedAt) >= now - 7 * DAY);
-  if (new Set(candidates.map((c) => c.slug)).size < 3) candidates = all;
-  candidates = newestPerProject(candidates, PER_PROJECT);
-
+  // Highlights are this week's first. When this week has fewer than HIGHLIGHT_COUNT worth showing, the
+  // slider is filled from the week before (each card shows its date), from projects not already picked.
+  const isThisWeek = (c: Candidate) => Date.parse(c.publishedAt) >= now - 7 * DAY;
+  const candidates = newestPerProject(all.filter(isThisWeek), PER_PROJECT);
   const highlights = await judge(candidates);
+  if (highlights.items.length < HIGHLIGHT_COUNT) {
+    const picked = new Set(highlights.items.map((h) => h.slug));
+    const older = newestPerProject(all.filter((c) => !isThisWeek(c) && !picked.has(c.slug)), PER_PROJECT);
+    if (older.length > 0) {
+      const more = await judge(older);
+      highlights.items.push(...more.items.slice(0, HIGHLIGHT_COUNT - highlights.items.length));
+    }
+  }
   console.info(
-    `[news] ${candidates.length} candidates from ${new Set(candidates.map((c) => c.slug)).size} of ${projects.length} projects → ${highlights.items.length} picked (${highlights.method}), ${latest.items.length} latest`,
+    `[news] ${candidates.length} this week's candidates from ${new Set(candidates.map((c) => c.slug)).size} of ${projects.length} projects → ${highlights.items.length} picked (${highlights.method}), ${latest.items.length} latest`,
   );
   return { highlights, latest };
 }

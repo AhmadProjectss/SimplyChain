@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { SearchBox } from "./SearchBox";
 
 const METHODOLOGY_URL = "https://github.com/AhmadProjectss/SimplyChain/blob/main/docs/03-scorecard.md";
 
@@ -9,6 +10,7 @@ export function SiteHeader() {
       <Link href="/" className="logo" aria-label="SimplyChain home">
         <Logo />
       </Link>
+      <SearchBox compact />
       <nav className="site-nav" aria-label="Main">
         <Link href="/projects">Projects</Link>
         <span className="soon" title="Coming soon">

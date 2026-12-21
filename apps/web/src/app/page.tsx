@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SearchBox } from "@/components/SearchBox";
 import { CoinLogo } from "@/components/CoinLogo";
 import { Highlights, HighlightsSkeleton } from "@/components/Highlights";
 import { Latest, LatestSkeleton } from "@/components/Latest";
@@ -24,11 +23,6 @@ export default function Home() {
     <>
       <SiteHeader />
       <main>
-        <section className="hero">
-          <h1>Crypto, made simple.</h1>
-          <SearchBox />
-        </section>
-
         <Suspense fallback={<HighlightsSkeleton />}>
           <Highlights />
         </Suspense>

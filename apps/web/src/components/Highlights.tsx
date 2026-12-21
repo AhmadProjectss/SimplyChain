@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CoinLogo } from "@/components/CoinLogo";
 import { getMarkets } from "@/lib/market/coingecko";
+import { COVERAGE_SIZE } from "@/lib/coins";
+import { HighlightSlider } from "@/components/HighlightSlider";
 import { getWeeklyHighlights, type HighlightStatus } from "@/lib/news";
 
 const STATUS_LABEL: Record<HighlightStatus, string> = {
@@ -11,7 +13,7 @@ const STATUS_LABEL: Record<HighlightStatus, string> = {
 
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-/** "This week" on the homepage: 3 good-news items from official sources, refreshed weekly. */
+/** "This week" on the homepage: up to 10 good-news items from official sources, refreshed weekly, in a slider. */
 export async function Highlights() {
   const highlights = await getWeeklyHighlights();
   if (!highlights || highlights.items.length === 0) return null;
@@ -21,10 +23,8 @@ export async function Highlights() {
 
   return (
     <section className="highlights" aria-labelledby="highlights-title">
-      <h2 id="highlights-title" className="col-title">
-        This week
-      </h2>
-      <div className="highlight-list">
+      <LeadTitle />
+      <HighlightSlider>
         {highlights.items.map((h) => {
           return (
             <article key={h.slug} className="highlight">
@@ -42,7 +42,7 @@ export async function Highlights() {
             </article>
           );
         })}
-      </div>
+      </HighlightSlider>
       <p className="highlight-note">
         {highlights.method === "ai"
           ? "Picked and summarised by AI from official blogs and code releases. Good news only: each project’s page shows the risks too."
@@ -52,10 +52,19 @@ export async function Highlights() {
   );
 }
 
+function LeadTitle() {
+  return (
+    <div className="lead-title">
+      <h1 id="highlights-title">This week in crypto</h1>
+      <p>What changed across the top {COVERAGE_SIZE} projects, from their official sources.</p>
+    </div>
+  );
+}
+
 export function HighlightsSkeleton() {
   return (
     <section className="highlights" aria-hidden>
-      <div className="col-title">This week</div>
+      <LeadTitle />
       <div className="highlight-list">
         {[0, 1, 2].map((i) => (
           <div key={i} className="highlight highlight-skeleton" />
