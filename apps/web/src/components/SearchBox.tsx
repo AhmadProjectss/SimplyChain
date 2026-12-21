@@ -9,7 +9,8 @@ import type { SearchResult } from "@/lib/market/types";
 
 type Status = "idle" | "loading" | "done" | "error";
 
-export function SearchBox() {
+/** Project search. `compact` is the small version in the site header. */
+export function SearchBox({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const listId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -76,9 +77,9 @@ export function SearchBox() {
   }
 
   return (
-    <div className="search" ref={wrapRef}>
+    <div className={compact ? "search search-compact" : "search"} ref={wrapRef}>
       <div className="search-box">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <svg width={compact ? 16 : 20} height={compact ? 16 : 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </svg>
@@ -90,7 +91,7 @@ export function SearchBox() {
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
-          placeholder="Search a project, e.g. ICP or Hedera"
+          placeholder={compact ? "Search a project" : "Search a project, e.g. ICP or Hedera"}
           autoComplete="off"
           value={query}
           onChange={(e) => {

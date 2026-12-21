@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CoinLogo } from "@/components/CoinLogo";
 import { getMarkets } from "@/lib/market/coingecko";
+import { COVERAGE_SIZE } from "@/lib/coins";
 import { getWeeklyHighlights, type HighlightStatus } from "@/lib/news";
 
 const STATUS_LABEL: Record<HighlightStatus, string> = {
@@ -21,9 +22,7 @@ export async function Highlights() {
 
   return (
     <section className="highlights" aria-labelledby="highlights-title">
-      <h2 id="highlights-title" className="col-title">
-        This week
-      </h2>
+      <LeadTitle />
       <div className="highlight-list">
         {highlights.items.map((h) => {
           return (
@@ -52,10 +51,19 @@ export async function Highlights() {
   );
 }
 
+function LeadTitle() {
+  return (
+    <div className="lead-title">
+      <h1 id="highlights-title">This week in crypto</h1>
+      <p>What changed across the top {COVERAGE_SIZE} projects, from their official sources.</p>
+    </div>
+  );
+}
+
 export function HighlightsSkeleton() {
   return (
     <section className="highlights" aria-hidden>
-      <div className="col-title">This week</div>
+      <LeadTitle />
       <div className="highlight-list">
         {[0, 1, 2].map((i) => (
           <div key={i} className="highlight highlight-skeleton" />

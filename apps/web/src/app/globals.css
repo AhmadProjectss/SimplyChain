@@ -50,6 +50,7 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 32px;
   padding: 28px var(--gutter);
 }
 .logo {
@@ -95,20 +96,6 @@ a {
   text-underline-offset: 2px;
 }
 
-/* ---------- Hero ---------- */
-.hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 120px 16px 0;
-}
-.hero h1 {
-  font-size: 44px;
-  font-weight: 600;
-  letter-spacing: -1px;
-  margin-bottom: 36px;
-  text-align: center;
-}
 
 /* ---------- Search ---------- */
 .search {
@@ -143,6 +130,30 @@ a {
 }
 .search-box input::placeholder {
   color: var(--muted);
+}
+/* Small search in the site header */
+.search-compact {
+  max-width: 300px;
+}
+.search-compact .search-box {
+  height: 38px;
+  border-radius: 19px;
+  padding: 0 14px;
+  gap: 8px;
+  border-color: transparent;
+  background: var(--hover);
+  box-shadow: none;
+}
+.search-compact .search-box:focus-within {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+.search-compact .search-box input {
+  font-size: 14px;
+}
+.search-compact .search-results {
+  top: 46px;
+  min-width: 340px;
 }
 .search-results {
   position: absolute;
@@ -198,8 +209,21 @@ a {
 /* ---------- This week's highlights ---------- */
 .highlights {
   max-width: 924px;
-  margin: 96px auto 0;
+  margin: 40px auto 0;
   padding: 0 16px;
+}
+.lead-title {
+  margin-bottom: 24px;
+}
+.lead-title h1 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+.lead-title p {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--nav);
 }
 .highlight-list {
   display: grid;
@@ -577,7 +601,7 @@ a.list-item:hover b {
 }
 @media (max-width: 767px) {
   .highlights {
-    margin-top: 56px;
+    margin-top: 24px;
   }
   .highlight-list {
     grid-template-columns: 1fr;
@@ -605,12 +629,16 @@ a.list-item:hover b {
   .site-nav .soon {
     display: none;
   }
-  .hero {
-    padding-top: 56px;
+  .site-header .search-compact {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
   }
-  .hero h1 {
-    font-size: 32px;
-    margin-bottom: 24px;
+  .search-compact .search-results {
+    min-width: 0;
+  }
+  .lead-title h1 {
+    font-size: 26px;
   }
   .search-box {
     height: 54px;
