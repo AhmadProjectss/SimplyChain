@@ -9,6 +9,8 @@
   --border-soft: #eaeef2;
   --hover: #f6f8fa;
   --accent: #6c5ce7;
+  --accent-soft: #f5f3ff; /* faint purple wash */
+  --accent-line: #6c5ce740; /* purple edge on hover */
   --radius-pill: 999px;
   --shadow-search: 0 4px 20px rgba(31, 35, 40, 0.06);
   --gutter: 56px;
@@ -30,6 +32,8 @@ body {
 
 body {
   min-height: 100vh;
+  /* a faint purple wash at the top of every page, fading to white */
+  background: linear-gradient(180deg, var(--accent-soft) 0, var(--bg) 480px) no-repeat;
   display: flex;
   flex-direction: column;
 }
@@ -54,17 +58,19 @@ a {
   padding: 28px var(--gutter);
 }
 .logo {
-  font-size: 18px;
+  flex: none;
+  font-size: 22px;
   display: flex;
   align-items: center;
-  gap: 9px;
-  letter-spacing: -0.3px;
+  gap: 10px;
+  letter-spacing: -0.5px;
 }
 .wordmark {
   font-weight: 500;
 }
 .wordmark b {
   font-weight: 700;
+  color: var(--accent);
 }
 .site-nav {
   display: flex;
@@ -73,7 +79,7 @@ a {
   color: var(--nav);
 }
 .site-nav a:hover {
-  color: var(--text);
+  color: var(--accent);
 }
 .site-nav .soon {
   color: var(--muted);
@@ -140,8 +146,8 @@ a {
   border-radius: 19px;
   padding: 0 14px;
   gap: 8px;
-  border-color: transparent;
-  background: var(--hover);
+  border-color: var(--border-soft);
+  background: var(--surface);
   box-shadow: none;
 }
 .search-compact .search-box:focus-within {
@@ -225,13 +231,54 @@ a {
   font-size: 15px;
   color: var(--nav);
 }
+.slider {
+  position: relative;
+}
+/* 3 cards per view; the rest are reached by scrolling or the arrow buttons */
 .highlight-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 40px) / 3);
   gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.highlight-list::-webkit-scrollbar {
+  display: none;
+}
+.highlight-list > * {
+  scroll-snap-align: start;
+}
+.slider-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 4px 14px rgba(31, 35, 40, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.slider-btn:hover {
+  background: var(--accent-soft);
+}
+.slider-next {
+  right: -20px;
+}
+.slider-prev {
+  left: -20px;
 }
 .highlight {
   border: 1px solid var(--border-soft);
+  background: var(--surface);
+  transition: border-color 0.15s;
   border-radius: 16px;
   padding: 18px 20px;
   display: flex;
@@ -257,6 +304,9 @@ a {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.highlight:hover {
+  border-color: var(--accent-line);
 }
 .highlight-project:hover b {
   text-decoration: underline;
@@ -604,8 +654,14 @@ a.list-item:hover b {
     margin-top: 24px;
   }
   .highlight-list {
-    grid-template-columns: 1fr;
+    grid-auto-columns: 85%;
     gap: 12px;
+  }
+  .slider-next {
+    right: 4px;
+  }
+  .slider-prev {
+    left: 4px;
   }
   .highlight-skeleton {
     height: 120px;
@@ -1017,7 +1073,7 @@ a.list-item:hover b {
   margin-top: 4px;
 }
 .col-more:hover {
-  color: var(--text);
+  color: var(--accent);
 }
 
 /* ---------- Projects directory ---------- */

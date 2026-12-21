@@ -27,7 +27,7 @@ export type LatestUpdates = {
 };
 
 export const LATEST_DAYS = 14;
-const MAX_ITEMS = 12; // the homepage shows fewer; extra items cover the ones it skips (already in the highlights)
+const MAX_ITEMS = 24; // the homepage shows fewer; extra items cover the ones it skips (already in the highlights)
 
 const DULL = /recap|newsletter|community call|hiring|\bjobs?\b|weekly|monthly|digest|roundup|webinar|\bama\b|podcast|episode/i;
 const LIVE = /is live|now live|goes live|went live|launched|released|activated/i;

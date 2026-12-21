@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Candidate } from "./collect";
 
 /**
- * Picks this week's 3 highlights from the candidates.
+ * Picks this week's highlights (up to COUNT) from the candidates.
  * - With ANTHROPIC_API_KEY set: Claude judges which news matters most and writes plain sentences.
  * - Without it, or if the call fails: a simple keyword score picks them and the blog's own excerpt is shown.
  */
@@ -30,7 +30,8 @@ export type Highlights = {
 };
 
 const MODEL = "claude-opus-5-5";
-const COUNT = 3;
+export const HIGHLIGHT_COUNT = 10; // the homepage shows them in a slider, 3 at a time
+const COUNT = HIGHLIGHT_COUNT;
 
 const Pick = z.object({
   picks: z
@@ -41,14 +42,14 @@ const Pick = z.object({
         status: z.enum(["launched", "announced", "in progress"]),
       }),
     )
-    .describe("At most 3 picks, each from a different project, most important first"),
+    .describe(`At most ${COUNT} picks, each from a different project, most important first`),
 });
 
 const SYSTEM = `You pick the week's most important good news about crypto projects for SimplyChain, a site that explains crypto simply to retail investors.
 
 You receive candidate items from official sources only: each project's own blog and its GitHub software releases.
 
-Choose up to 3 items, each from a different project, ranked by real-world importance. Good picks: a major upgrade or feature going live, a real partnership or institutional adoption, a big product launch, meaningful growth in usage. Weak picks: routine maintenance releases, bug-fix-only releases, event recaps, hiring posts, newsletters, community calls, marketing with no concrete change. Skip anything negative (hacks, outages, delays): this section is for positive developments only. If fewer than 3 items are worth showing, return fewer.
+Choose up to ${COUNT} items, each from a different project, ranked by real-world importance. Good picks: a major upgrade or feature going live, a real partnership or institutional adoption, a big product launch, meaningful growth in usage. Weak picks: routine maintenance releases, bug-fix-only releases, event recaps, hiring posts, newsletters, community calls, marketing with no concrete change. Skip anything negative (hacks, outages, delays): this section is for positive developments only. If fewer items are worth showing, return fewer.
 
 For each pick write 1 to 3 short sentences:
 - Plain words a beginner understands. Explain any technical term in a few words, or leave it out.
@@ -108,8 +109,8 @@ async function judgeWithClaude(candidates: Candidate[]): Promise<Highlights> {
 // ---------- Keyword fallback ----------
 
 const GOOD = [
-  [/mainnet|goes live|is live|now live|launch(es|ed)?\b|activat|rolls? out/i, 4],
-  [/upgrade|hard ?fork|release|introduc|new feature|unveil/i, 3],
+  [/mainnet|goes live|is live|now live|is here|now available|available (now|on)|launch(es|ed)?\b|activat|rolls? out/i, 4],
+  [/upgrade|hard ?fork|release|introduc|new feature|unveil|migrat/i, 3],
   [/partner|integrat|adopt|bank|institution|enterprise|government|fund\b|etf/i, 3],
   [/record|milestone|growth|surpass|million|billion/i, 2],
 ] as const;
@@ -118,9 +119,9 @@ const BAD =/hack|exploit|outage|incident|vulnerab|halt|delay|postpone|lawsuit/i;
 
 function judgeWithKeywords(candidates: Candidate[]): Highlights {
   // Without AI, raw release notes are too technical to show a beginner, so only blog posts are used.
-  // Fewer than 3 cards is better than unreadable ones.
+  // Fewer cards is better than unreadable ones.
   const scored = candidates
-    .filter((c) => c.kind === "blog" && c.excerpt.length >= 40)
+    .filter((c) => c.kind === "blog" && c.excerpt.length >= 40 && mentionsProject(c))
     .map((c) => {
       const t = `${c.title} ${c.excerpt}`;
       let score = GOOD.reduce((s, [re, pts]) => s + (re.test(t) ? pts : 0), 0);
@@ -141,6 +142,16 @@ function judgeWithKeywords(candidates: Candidate[]): Highlights {
     if (items.length === COUNT) break;
   }
   return { items, method: "keywords", generatedAt: new Date().toISOString() };
+}
+
+/**
+ * Some official blogs also post general market news (an exchange's blog writing about Bitcoin, say).
+ * Without AI to judge relevance, a post must at least name its project or ticker.
+ */
+function mentionsProject(c: Candidate): boolean {
+  const t = `${c.title} ${c.excerpt}`;
+  const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return [c.projectName, c.ticker].some((name) => name && new RegExp(`\\b${escape(name)}\\b`, "i").test(t));
 }
 
 function firstSentences(s: string, max = 220): string {
