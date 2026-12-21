@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T02:05:00.897Z",
+  "generatedAt": "2026-12-21T14:01:04.965Z",
   "coins": [
     {
       "coingeckoId": "bitcoin",
@@ -218,15 +218,6 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "sui",
-      "slug": "sui",
-      "name": "Sui",
-      "ticker": "SUI",
-      "category": "Layer 1",
-      "github": "MystenLabs/sui",
-      "blogFeed": "https://www.sui.io/blog/rss.xml"
-    },
-    {
       "coingeckoId": "blackrock-usd-institutional-digital-liquidity-fund",
       "slug": "blackrock-usd-institutional-digital-liquidity-fund",
       "name": "BlackRock USD Institutional Digital Liquidity Fund",
@@ -243,6 +234,15 @@
       "category": "Real-world assets",
       "github": "ondoprotocol/ondo-v1",
       "blogFeed": null
+    },
+    {
+      "coingeckoId": "sui",
+      "slug": "sui",
+      "name": "Sui",
+      "ticker": "SUI",
+      "category": "Layer 1",
+      "github": "MystenLabs/sui",
+      "blogFeed": "https://www.sui.io/blog/rss.xml"
     },
     {
       "coingeckoId": "spiko-amundi-overnight-swap-fund-eur",
@@ -290,15 +290,6 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "quant-network",
-      "slug": "quant-network",
-      "name": "Quant",
-      "ticker": "QNT",
-      "category": "Real-world assets",
-      "github": "quantnetwork/secure-asset-exchange-protocol",
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "crypto-com-chain",
       "slug": "crypto-com-chain",
       "name": "Cronos",
@@ -308,11 +299,20 @@
       "blogFeed": "https://blog.cronos.com/feed"
     },
     {
-      "coingeckoId": "pepe",
-      "slug": "pepe",
-      "name": "Pepe",
-      "ticker": "PEPE",
-      "category": "Meme coin",
+      "coingeckoId": "quant-network",
+      "slug": "quant-network",
+      "name": "Quant",
+      "ticker": "QNT",
+      "category": "Real-world assets",
+      "github": "quantnetwork/secure-asset-exchange-protocol",
+      "blogFeed": null
+    },
+    {
+      "coingeckoId": "okb",
+      "slug": "okb",
+      "name": "OKB",
+      "ticker": "OKB",
+      "category": "Layer 2",
       "github": null,
       "blogFeed": null
     },
@@ -326,11 +326,11 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "okb",
-      "slug": "okb",
-      "name": "OKB",
-      "ticker": "OKB",
-      "category": "Layer 2",
+      "coingeckoId": "pepe",
+      "slug": "pepe",
+      "name": "Pepe",
+      "ticker": "PEPE",
+      "category": "Meme coin",
       "github": null,
       "blogFeed": null
     },
@@ -362,12 +362,12 @@
       "blogFeed": "https://aave.com/blog/rss.xml"
     },
     {
-      "coingeckoId": "bitway",
-      "slug": "bitway",
-      "name": "Bitway",
-      "ticker": "BTW",
+      "coingeckoId": "just",
+      "slug": "just",
+      "name": "JUST",
+      "ticker": "JST",
       "category": "DeFi",
-      "github": "bitwaylabs/bitway",
+      "github": null,
       "blogFeed": null
     },
     {
@@ -376,15 +376,6 @@
       "name": "MemeCore",
       "ticker": "M",
       "category": "Meme coin",
-      "github": null,
-      "blogFeed": null
-    },
-    {
-      "coingeckoId": "just",
-      "slug": "just",
-      "name": "JUST",
-      "ticker": "JST",
-      "category": "DeFi",
       "github": null,
       "blogFeed": null
     },
@@ -398,15 +389,6 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "morpho",
-      "slug": "morpho",
-      "name": "Morpho",
-      "ticker": "MORPHO",
-      "category": "Lending",
-      "github": "morpho-org/morpho-blue",
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "htx-dao",
       "slug": "htx-dao",
       "name": "HTX DAO",
@@ -416,12 +398,12 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "pieverse",
-      "slug": "pieverse",
-      "name": "Pieverse",
-      "ticker": "PIEVERSE",
-      "category": "AI",
-      "github": null,
+      "coingeckoId": "morpho",
+      "slug": "morpho",
+      "name": "Morpho",
+      "ticker": "MORPHO",
+      "category": "Lending",
+      "github": "morpho-org/morpho-blue",
       "blogFeed": null
     },
     {
@@ -434,6 +416,33 @@
       "blogFeed": null
     },
     {
+      "coingeckoId": "pieverse",
+      "slug": "pieverse",
+      "name": "Pieverse",
+      "ticker": "PIEVERSE",
+      "category": "AI",
+      "github": null,
+      "blogFeed": null
+    },
+    {
+      "coingeckoId": "bitway",
+      "slug": "bitway",
+      "name": "Bitway",
+      "ticker": "BTW",
+      "category": "DeFi",
+      "github": "bitwaylabs/bitway",
+      "blogFeed": null
+    },
+    {
+      "coingeckoId": "aster-2",
+      "slug": "aster-2",
+      "name": "Aster",
+      "ticker": "ASTER",
+      "category": "Exchange token",
+      "github": "asterdex/api-docs",
+      "blogFeed": null
+    },
+    {
       "coingeckoId": "polkadot",
       "slug": "polkadot",
       "name": "Polkadot",
@@ -443,12 +452,12 @@
       "blogFeed": "https://polkadot.com/blog/rss.xml"
     },
     {
-      "coingeckoId": "aster-2",
-      "slug": "aster-2",
-      "name": "Aster",
-      "ticker": "ASTER",
+      "coingeckoId": "pump-fun",
+      "slug": "pump-fun",
+      "name": "Pump.fun",
+      "ticker": "PUMP",
       "category": "Exchange token",
-      "github": "asterdex/api-docs",
+      "github": "pump-fun/pump-public-docs",
       "blogFeed": null
     },
     {
@@ -461,21 +470,21 @@
       "blogFeed": "https://algorand.co/blog/rss.xml"
     },
     {
-      "coingeckoId": "pump-fun",
-      "slug": "pump-fun",
-      "name": "Pump.fun",
-      "ticker": "PUMP",
-      "category": "Exchange token",
-      "github": "pump-fun/pump-public-docs",
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "worldcoin-wld",
       "slug": "worldcoin-wld",
       "name": "Worldcoin",
       "ticker": "WLD",
       "category": "Layer 1",
       "github": null,
+      "blogFeed": null
+    },
+    {
+      "coingeckoId": "bitget-token",
+      "slug": "bitget-token",
+      "name": "Bitget Token",
+      "ticker": "BGB",
+      "category": "Exchange token",
+      "github": "BitgetLimited/proof-of-reserves",
       "blogFeed": null
     },
     {
@@ -486,15 +495,6 @@
       "category": "Real-world assets",
       "github": "ondoprotocol/ondo-v1",
       "blogFeed": "https://blog.ondo.foundation/rss/"
-    },
-    {
-      "coingeckoId": "bitget-token",
-      "slug": "bitget-token",
-      "name": "Bitget Token",
-      "ticker": "BGB",
-      "category": "Exchange token",
-      "github": "BitgetLimited/proof-of-reserves",
-      "blogFeed": null
     },
     {
       "coingeckoId": "internet-computer",
@@ -515,15 +515,6 @@
       "blogFeed": "https://ethereumclassic.org/rss.xml"
     },
     {
-      "coingeckoId": "arbitrum",
-      "slug": "arbitrum",
-      "name": "Arbitrum",
-      "ticker": "ARB",
-      "category": "Layer 2",
-      "github": "ArbitrumFoundation/docs",
-      "blogFeed": "https://blog.arbitrum.foundation/rss/"
-    },
-    {
       "coingeckoId": "superstate-short-duration-us-government-securities-fund-ustb",
       "slug": "superstate-short-duration-us-government-securities-fund-ustb",
       "name": "Invesco Short Duration US Government Securities Fund",
@@ -531,6 +522,15 @@
       "category": "Real-world assets",
       "github": null,
       "blogFeed": "https://superstate.com/rss.xml"
+    },
+    {
+      "coingeckoId": "arbitrum",
+      "slug": "arbitrum",
+      "name": "Arbitrum",
+      "ticker": "ARB",
+      "category": "Layer 2",
+      "github": "ArbitrumFoundation/docs",
+      "blogFeed": "https://blog.arbitrum.foundation/rss/"
     },
     {
       "coingeckoId": "gatechain-token",
@@ -551,15 +551,6 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "mantle",
-      "slug": "mantle",
-      "name": "Mantle",
-      "ticker": "MNT",
-      "category": "Layer 2",
-      "github": "mantlenetworkio/mantle-tutorial",
-      "blogFeed": null
-    },
-    {
       "coingeckoId": "jupiter-exchange-solana",
       "slug": "jupiter-exchange-solana",
       "name": "Jupiter",
@@ -569,21 +560,12 @@
       "blogFeed": null
     },
     {
-      "coingeckoId": "pearl-2",
-      "slug": "pearl-2",
-      "name": "Pearl",
-      "ticker": "PEARL",
-      "category": "AI",
-      "github": "pearl-research-labs/pearl",
-      "blogFeed": null
-    },
-    {
-      "coingeckoId": "polygon-ecosystem-token",
-      "slug": "polygon-ecosystem-token",
-      "name": "POL (ex-MATIC)",
-      "ticker": "POL",
+      "coingeckoId": "mantle",
+      "slug": "mantle",
+      "name": "Mantle",
+      "ticker": "MNT",
       "category": "Layer 2",
-      "github": "0xPolygon/bor",
+      "github": "mantlenetworkio/mantle-tutorial",
       "blogFeed": null
     },
     {
@@ -596,6 +578,15 @@
       "blogFeed": null
     },
     {
+      "coingeckoId": "polygon-ecosystem-token",
+      "slug": "polygon-ecosystem-token",
+      "name": "POL (ex-MATIC)",
+      "ticker": "POL",
+      "category": "Layer 2",
+      "github": "0xPolygon/bor",
+      "blogFeed": null
+    },
+    {
       "coingeckoId": "lighter",
       "slug": "lighter",
       "name": "Lighter",
@@ -603,6 +594,15 @@
       "category": "Exchange token",
       "github": "elliottech/lighter-python",
       "blogFeed": "https://lighter.xyz/blog/rss.xml"
+    },
+    {
+      "coingeckoId": "pearl-2",
+      "slug": "pearl-2",
+      "name": "Pearl",
+      "ticker": "PEARL",
+      "category": "AI",
+      "github": "pearl-research-labs/pearl",
+      "blogFeed": null
     },
     {
       "coingeckoId": "pi-network",
@@ -635,6 +635,18 @@
   "highlights": {
     "items": [
       {
+        "slug": "aave",
+        "coingeckoId": "aave",
+        "ticker": "AAVE",
+        "projectName": "Aave",
+        "summary": "Gate has launched three stablecoin vaults, powered by Aave V4 as part of Gate Staking, the exchange’s suite of onchain earn products, with one vault each for USDT, USDC, and USDG.",
+        "status": "announced",
+        "sourceTitle": "Gate Launches Stablecoin Vaults Powered by Aave V4",
+        "sourceUrl": "https://aave.com/blog/gate-vaults",
+        "sourceKind": "blog",
+        "publishedAt": "2026-12-21T00:00:00.000Z"
+      },
+      {
         "slug": "pi-network",
         "coingeckoId": "pi-network",
         "ticker": "PI",
@@ -659,6 +671,42 @@
         "publishedAt": "2026-12-17T20:34:00.000Z"
       },
       {
+        "slug": "algorand",
+        "coingeckoId": "algorand",
+        "ticker": "ALGO",
+        "projectName": "Algorand",
+        "summary": "This month, we released an alpha for Algorand Solidity, providing support for the Solidity language in the Algorand Virtual Machine (AVM) through a new frontend for our compiler: puya-sol .",
+        "status": "announced",
+        "sourceTitle": "Algorand Solidity: Solidity contracts in the Algorand Virtual Machine",
+        "sourceUrl": "https://algorand.co/blog/algorand-solidity-solidity-contracts-in-the-algorand-virtual-machine",
+        "sourceKind": "blog",
+        "publishedAt": "2026-12-16T16:14:34.000Z"
+      },
+      {
+        "slug": "cardano",
+        "coingeckoId": "cardano",
+        "ticker": "ADA",
+        "projectName": "Cardano",
+        "summary": "Blockfrost plans to close mainnet on January 31, 2027, Amaru launches a 150,000 ada stake pool incentive, and four CIP and CPS proposals complete review.",
+        "status": "announced",
+        "sourceTitle": "Blockfrost plans shutdown while Amaru opens stake pool incentive",
+        "sourceUrl": "https://cardano.org/news/2026-12-09-community-digest/",
+        "sourceKind": "blog",
+        "publishedAt": "2026-12-09T00:00:00.000Z"
+      },
+      {
+        "slug": "polkadot",
+        "coingeckoId": "polkadot",
+        "ticker": "DOT",
+        "projectName": "Polkadot",
+        "summary": "Polkadot’s first app for the everyday person: private messaging and simple payments, live now on Android.",
+        "status": "announced",
+        "sourceTitle": "The Polkadot app is here for Android",
+        "sourceUrl": "https://polkadot.com/blog/the-polkadot-app-is-here-for-android/",
+        "sourceKind": "blog",
+        "publishedAt": "2026-12-09T00:00:00.000Z"
+      },
+      {
         "slug": "arbitrum",
         "coingeckoId": "arbitrum",
         "ticker": "ARB",
@@ -672,10 +720,54 @@
       }
     ],
     "method": "keywords",
-    "generatedAt": "2026-12-21T02:04:57.485Z"
+    "generatedAt": "2026-12-21T14:01:00.623Z"
   },
   "latest": {
     "items": [
+      {
+        "slug": "polygon-ecosystem-token",
+        "coingeckoId": "polygon-ecosystem-token",
+        "ticker": "POL",
+        "projectName": "POL (ex-MATIC)",
+        "title": "Software release v2.13.1",
+        "status": "released",
+        "sourceKind": "release",
+        "sourceUrl": "https://github.com/0xPolygon/bor/releases/tag/v2.13.1",
+        "publishedAt": "2026-12-21T12:55:19Z"
+      },
+      {
+        "slug": "the-open-network",
+        "coingeckoId": "the-open-network",
+        "ticker": "GRAM",
+        "projectName": "Gram (prev. Toncoin)",
+        "title": "Software release TON v2026.12",
+        "status": "released",
+        "sourceKind": "release",
+        "sourceUrl": "https://github.com/ton-blockchain/ton/releases/tag/v2026.12",
+        "publishedAt": "2026-12-21T12:39:15Z"
+      },
+      {
+        "slug": "tron",
+        "coingeckoId": "tron",
+        "ticker": "TRX",
+        "projectName": "TRON",
+        "title": "Software release GreatVoyage-v4.8.3(Antisthenes)",
+        "status": "released",
+        "sourceKind": "release",
+        "sourceUrl": "https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.3",
+        "publishedAt": "2026-12-21T12:21:42Z"
+      },
+      {
+        "slug": "aave",
+        "coingeckoId": "aave",
+        "ticker": "AAVE",
+        "projectName": "Aave",
+        "title": "Gate Launches Stablecoin Vaults Powered by Aave V4",
+        "status": "announced",
+        "sourceKind": "blog",
+        "sourceUrl": "https://aave.com/blog/gate-vaults",
+        "publishedAt": "2026-12-21T00:00:00.000Z"
+      },
       {
         "slug": "near",
         "coingeckoId": "near",
@@ -719,17 +811,6 @@
         "sourceKind": "blog",
         "sourceUrl": "https://www.sui.io/blog/sui-agent-payments-launches-on-sui-in-public-beta",
         "publishedAt": "2026-12-17T20:34:00.000Z"
-      },
-      {
-        "slug": "aave",
-        "coingeckoId": "aave",
-        "ticker": "AAVE",
-        "projectName": "Aave",
-        "title": "Migrate From Aave V3 to Aave V4 With Aave Migrate",
-        "status": "announced",
-        "sourceKind": "blog",
-        "sourceUrl": "https://aave.com/blog/aave-migrate",
-        "publishedAt": "2026-12-17T00:00:00.000Z"
       },
       {
         "slug": "render-token",
@@ -807,9 +888,97 @@
         "sourceKind": "release",
         "sourceUrl": "https://github.com/dfinity/ic/releases/tag/release-2026-12-11_03-25-prefer-post-quantum",
         "publishedAt": "2026-12-11T12:28:19Z"
+      },
+      {
+        "slug": "hbar",
+        "coingeckoId": "hedera-hashgraph",
+        "ticker": "HBAR",
+        "projectName": "Hedera",
+        "title": "Roadmap to Post-Quantum Cryptography on Hedera",
+        "status": "announced",
+        "sourceKind": "blog",
+        "sourceUrl": "https://hedera.com/blog/roadmap-to-post-quantum-cryptography-on-hedera/",
+        "publishedAt": "2026-12-10T13:27:50.000Z"
+      },
+      {
+        "slug": "cardano",
+        "coingeckoId": "cardano",
+        "ticker": "ADA",
+        "projectName": "Cardano",
+        "title": "Cardano Foundation details how to add Cardano to an x402 API",
+        "status": "announced",
+        "sourceKind": "blog",
+        "sourceUrl": "https://cardano.org/news/2026-12-10-how-to-add-cardano-to-an-x402-api/",
+        "publishedAt": "2026-12-10T00:00:00.000Z"
+      },
+      {
+        "slug": "polkadot",
+        "coingeckoId": "polkadot",
+        "ticker": "DOT",
+        "projectName": "Polkadot",
+        "title": "The Polkadot app is here for Android",
+        "status": "announced",
+        "sourceKind": "blog",
+        "sourceUrl": "https://polkadot.com/blog/the-polkadot-app-is-here-for-android/",
+        "publishedAt": "2026-12-09T00:00:00.000Z"
+      },
+      {
+        "slug": "eth",
+        "coingeckoId": "ethereum",
+        "ticker": "ETH",
+        "projectName": "Ethereum",
+        "title": "Introducing the Ethereum Kernel",
+        "status": "announced",
+        "sourceKind": "blog",
+        "sourceUrl": "https://blog.ethereum.org/en/2026/12/09/introducing-kernel",
+        "publishedAt": "2026-12-09T00:00:00.000Z"
+      },
+      {
+        "slug": "avalanche-2",
+        "coingeckoId": "avalanche-2",
+        "ticker": "AVAX",
+        "projectName": "Avalanche",
+        "title": "Software release Helicon.4 - Continued API Improvements",
+        "status": "released",
+        "sourceKind": "release",
+        "sourceUrl": "https://github.com/ava-labs/avalanchego/releases/tag/v1.15.4",
+        "publishedAt": "2026-12-08T23:10:08Z"
+      },
+      {
+        "slug": "sol",
+        "coingeckoId": "solana",
+        "ticker": "SOL",
+        "projectName": "Solana",
+        "title": "Software release Release v4.5.0",
+        "status": "released",
+        "sourceKind": "release",
+        "sourceUrl": "https://github.com/anza-xyz/agave/releases/tag/v4.5.0",
+        "publishedAt": "2026-12-08T21:55:58Z"
+      },
+      {
+        "slug": "lighter",
+        "coingeckoId": "lighter",
+        "ticker": "LIT",
+        "projectName": "Lighter",
+        "title": "Software release v1.3.2",
+        "status": "released",
+        "sourceKind": "release",
+        "sourceUrl": "https://github.com/elliottech/lighter-python/releases/tag/v1.3.2",
+        "publishedAt": "2026-12-08T20:47:39Z"
+      },
+      {
+        "slug": "monero",
+        "coingeckoId": "monero",
+        "ticker": "XMR",
+        "projectName": "Monero",
+        "title": "Software release Fluorine Fermi, Point Release 5.5",
+        "status": "released",
+        "sourceKind": "release",
+        "sourceUrl": "https://github.com/monero-project/monero/releases/tag/v0.18.5.5",
+        "publishedAt": "2026-12-07T15:33:40Z"
       }
     ],
-    "generatedAt": "2026-12-21T02:04:55.465Z"
+    "generatedAt": "2026-12-21T14:00:58.173Z"
   },
   "events": {
     "items": [
@@ -845,7 +1014,7 @@
       }
     ],
     "method": "keywords",
-    "generatedAt": "2026-12-21T02:04:57.485Z",
+    "generatedAt": "2026-12-21T14:01:00.623Z",
     "projects": [
       "Bitcoin",
       "Ethereum",
@@ -871,49 +1040,49 @@
       "Uniswap",
       "Avalanche",
       "Circle USYC",
-      "Sui",
       "BlackRock USD Institutional Digital Liquidity Fund",
       "Ondo US Dollar Yield",
+      "Sui",
       "Spiko Amundi Overnight Swap Fund (EUR)",
       "Gram (prev. Toncoin)",
       "Hedera",
       "Bittensor",
       "Shiba Inu",
-      "Quant",
       "Cronos",
-      "Pepe",
-      "Ethena",
+      "Quant",
       "OKB",
+      "Ethena",
+      "Pepe",
       "PAX Gold",
       "Venice Token",
       "Aave",
-      "Bitway",
-      "MemeCore",
       "JUST",
+      "MemeCore",
       "Rain",
-      "Morpho",
       "HTX DAO",
-      "Pieverse",
+      "Morpho",
       "Sky",
-      "Polkadot",
+      "Pieverse",
+      "Bitway",
       "Aster",
-      "Algorand",
+      "Polkadot",
       "Pump.fun",
+      "Algorand",
       "Worldcoin",
-      "Ondo",
       "Bitget Token",
+      "Ondo",
       "Internet Computer",
       "Ethereum Classic",
-      "Arbitrum",
       "Invesco Short Duration US Government Securities Fund",
+      "Arbitrum",
       "Gate",
       "Midnight",
-      "Mantle",
       "Jupiter",
-      "Pearl",
-      "POL (ex-MATIC)",
+      "Mantle",
       "Janus Henderson Anemoy AAA CLO Fund",
+      "POL (ex-MATIC)",
       "Lighter",
+      "Pearl",
       "Pi Network",
       "Kaspa",
       "Render"
