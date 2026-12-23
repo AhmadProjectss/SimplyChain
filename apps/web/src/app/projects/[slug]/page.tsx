@@ -143,15 +143,10 @@ async function Scores({ project }: { project: Project }) {
         </p>
       </section>
 
-      <section className="cat-card" id="partnerships" aria-labelledby="partnerships-title">
-        <h2 id="partnerships-title">Partnerships</h2>
-        <p className="cat-question">Governments, financial institutions and large companies, from {project.name}’s official blog</p>
-        <Suspense fallback={<ProjectPartnershipsSkeleton />}>
+      <section className="partners-panel" id="partnerships" aria-labelledby="partnerships-title">
+        <Suspense fallback={<ProjectPartnershipsSkeleton name={project.name} />}>
           <ProjectPartnerships project={project} />
         </Suspense>
-        <p className="cat-missing">
-          Listed, not scored: an announcement alone doesn’t mean a partnership is used. Each entry links to its source.
-        </p>
       </section>
 
       <div className="cat-list">
