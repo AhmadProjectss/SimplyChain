@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { getCoverage, getProject } from "@/lib/coins";
 import { buildEvents } from "@/lib/events";
 import { buildNews } from "@/lib/news";
+import { allSavedPartnerships, buildPartnerships, savePartnerships } from "@/lib/partnerships";
 import type { Project } from "@/lib/projects";
 import { mapLimit } from "@/lib/util/pool";
 import { closePool, getPool } from "@/lib/db";
@@ -56,6 +57,11 @@ async function main() {
 
   const { highlights, latest } = await buildNews(projects);
   const events = await buildEvents(projects);
+  const previous = await allSavedPartnerships().catch((err) => {
+    console.warn("[partnerships] saved list unavailable:", (err as Error).message);
+    return [];
+  });
+  const partnerships = await buildPartnerships(projects, previous);
 
   const data: WeeklyData = {
     generatedAt: new Date().toISOString(),
@@ -71,10 +77,11 @@ async function main() {
     highlights,
     latest,
     events,
+    partnerships: partnerships.items,
   };
   writeFileSync(OUT, JSON.stringify(data, null, 2) + "\n");
   console.log(
-    `[job] saved ${highlights.items.length} highlights, ${latest.items.length} latest updates and ${events.items.length} events to ${OUT}`,
+    `[job] saved ${highlights.items.length} highlights, ${latest.items.length} latest updates, ${events.items.length} events and ${partnerships.items.length} partnerships (${partnerships.found} found this run) to ${OUT}`,
   );
 
   if (getPool()) {
@@ -83,6 +90,8 @@ async function main() {
     try {
       const runId = await saveWeeklyRun({ ...data, latest }, Date.now() - started);
       console.log(`[job] saved run ${runId} to PostgreSQL`);
+      await savePartnerships(partnerships.items);
+      console.log(`[job] saved ${partnerships.items.length} partnerships to PostgreSQL`);
     } catch (err) {
       console.log(`::warning title=PostgreSQL save failed::${(err as Error).message}`);
     }

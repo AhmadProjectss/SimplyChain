@@ -3,6 +3,7 @@ import { getPool } from "@/lib/db";
 import type { UpcomingEvents } from "@/lib/events/types";
 import type { Highlights } from "@/lib/news/judge";
 import type { LatestUpdates } from "@/lib/news/latest";
+import type { Partnership } from "@/lib/partnerships/types";
 
 /**
  * The output of the weekly data job (scripts/weekly-data.ts, run by GitHub Actions every Monday).
@@ -23,6 +24,8 @@ export type WeeklyData = {
   highlights: Highlights;
   latest?: LatestUpdates; // missing in files written before it was saved
   events: UpcomingEvents;
+  /** Every partnership found so far (kept week to week); missing in files written before it was collected. */
+  partnerships?: Partnership[];
 };
 
 const MAX_AGE = 10 * 86_400_000; // a missed weekly run is fine; after that, fall back to live collection

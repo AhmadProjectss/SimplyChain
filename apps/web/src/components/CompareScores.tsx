@@ -81,7 +81,7 @@ export async function CompareScores({ a, b }: { a: Side; b: Side }) {
         </tbody>
       </table>
       <p className="fine-print">
-        Scores describe fundamentals, not price, and are not financial advice. Missing data is shown as “Not scored”,
+        Scores describe fundamentals, not price, and are not financial advice. Missing data is shown as “No data yet”,
         never as 0. <Link href="/methodology#scorecard">How scores work</Link>
       </p>
       <p className="compare-cta compare-profiles">

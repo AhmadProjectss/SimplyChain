@@ -7,13 +7,12 @@ const BAND_CLASS: Record<Band, string> = {
   "Very weak": "band-veryweak",
 };
 
-/** "7 /10 · Moderate", or "—  Not scored". Never shows 0 for missing data. */
+/** "7 /10 · Moderate", or "No data yet". Never shows 0, a dash or an empty bar for missing data. */
 export function ScoreBadge({ score, band, size = "md" }: { score: number | null; band: Band | null; size?: "md" | "lg" }) {
   if (score == null || band == null) {
     return (
       <span className={`score-badge score-${size} band-none`}>
-        <b>—</b>
-        <span>Not scored</span>
+        <span>No data yet</span>
       </span>
     );
   }
@@ -28,7 +27,7 @@ export function ScoreBadge({ score, band, size = "md" }: { score: number | null;
   );
 }
 
-/** Six small tiles that jump to each section. */
+/** One small tile per category; each jumps to its section. */
 export function ScoreRow({ categories }: { categories: CategoryResult[] }) {
   return (
     <ul className="score-row">
@@ -36,14 +35,20 @@ export function ScoreRow({ categories }: { categories: CategoryResult[] }) {
         <li key={c.key}>
           <a href={`#${c.key}`}>
             <span className="score-row-title">{c.title}</span>
-            <span className={`score-row-value ${c.band ? BAND_CLASS[c.band] : "band-none"}`}>
-              {c.score ?? "—"}
-              {c.score != null && <small>/10</small>}
-            </span>
-            <span className="score-row-band">{c.band ?? "Not scored"}</span>
-            <span className={`score-bar ${c.band ? BAND_CLASS[c.band] : "band-none"}`} aria-hidden>
-              {c.score != null && <i style={{ width: `${Math.max(c.score, 0.5) * 10}%` }} />}
-            </span>
+            {c.score != null && c.band ? (
+              <>
+                <span className={`score-row-value ${BAND_CLASS[c.band]}`}>
+                  {c.score}
+                  <small>/10</small>
+                </span>
+                <span className="score-row-band">{c.band}</span>
+                <span className={`score-bar ${BAND_CLASS[c.band]}`} aria-hidden>
+                  <i style={{ width: `${Math.max(c.score, 0.5) * 10}%` }} />
+                </span>
+              </>
+            ) : (
+              <span className="score-row-nodata">No data yet</span>
+            )}
           </a>
         </li>
       ))}
@@ -56,7 +61,7 @@ export function NotScoredCard({ categories }: { categories: CategoryResult[] }) 
   if (categories.length === 0) return null;
   return (
     <section className="cat-card cat-pending" aria-labelledby="pending-title">
-      <h2 id="pending-title">Not scored yet</h2>
+      <h2 id="pending-title">No data yet</h2>
       <p className="cat-question">Categories we can’t measure from free, public data yet</p>
       <ul className="pending-list">
         {categories.map((c) => (

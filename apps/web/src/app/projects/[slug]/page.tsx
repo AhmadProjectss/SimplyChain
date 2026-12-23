@@ -7,6 +7,7 @@ import { CoinLogo } from "@/components/CoinLogo";
 import { MarketStats } from "@/components/MarketStats";
 import { CategoryCard, NotScoredCard, ScoreRow } from "@/components/Score";
 import { ProjectUpdates, ProjectUpdatesSkeleton } from "@/components/ProjectUpdates";
+import { ProjectPartnerships, ProjectPartnershipsSkeleton } from "@/components/ProjectPartnerships";
 import { getMarkets } from "@/lib/market/coingecko";
 import { loadScorecard } from "@/lib/scoring/load";
 import { getProject, isCovered, COVERAGE_SIZE } from "@/lib/coins";
@@ -117,7 +118,7 @@ async function ProjectBody({ slug }: { slug: string }) {
 async function Scores({ project }: { project: Project }) {
   const card = await loadScorecard(project);
   const scored = card.categories.filter((c) => c.score != null).length;
-  // Categories with no measurements at all go into one "Not scored yet" card at the end.
+  // Categories with no measurements at all go into one "No data yet" card at the end.
   const detailed = card.categories.filter((c) => c.score != null || c.metrics.length > 0);
   const pending = card.categories.filter((c) => c.score == null && c.metrics.length === 0);
   const pair = POPULAR_COMPARISONS.find(([a, b]) => a === project.slug || b === project.slug);
@@ -137,9 +138,15 @@ async function Scores({ project }: { project: Project }) {
         <p className="profile-line">{card.profileLine}</p>
         <p className="fine-print">
           Scores describe fundamentals, not price. They are not financial advice. Each is 0–10 from public data;
-          missing data is shown as “Not scored”, never as 0.{" "}
+          missing data is shown as “No data yet”, never as 0.{" "}
           <Link href="/methodology#scorecard">How scores work</Link>
         </p>
+      </section>
+
+      <section className="partners-panel" id="partnerships" aria-labelledby="partnerships-title">
+        <Suspense fallback={<ProjectPartnershipsSkeleton name={project.name} />}>
+          <ProjectPartnerships project={project} />
+        </Suspense>
       </section>
 
       <div className="cat-list">
