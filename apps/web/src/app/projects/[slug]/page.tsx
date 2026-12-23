@@ -6,10 +6,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CoinLogo } from "@/components/CoinLogo";
 import { MarketStats } from "@/components/MarketStats";
 import { CategoryCard, ScoreRow } from "@/components/Score";
-import { getMarkets, getSupply } from "@/lib/market/coingecko";
-import { getFees, getTvl } from "@/lib/data/defillama";
-import { getRepoActivity } from "@/lib/data/github";
-import { buildScorecard } from "@/lib/scoring";
+import { ProjectUpdates, ProjectUpdatesSkeleton } from "@/components/ProjectUpdates";
+import { getMarkets } from "@/lib/market/coingecko";
+import { loadScorecard } from "@/lib/scoring/load";
 import { getProject, isCovered, COVERAGE_SIZE } from "@/lib/coins";
 import {
   POPULAR_COMPARISONS,
@@ -19,8 +18,6 @@ import {
   tickerForSlug,
   type Project,
 } from "@/lib/projects";
-
-const METHODOLOGY_URL = "https://github.com/AhmadProjectss/SimplyChain/blob/main/docs/03-scorecard.md";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -118,13 +115,7 @@ async function ProjectBody({ slug }: { slug: string }) {
 }
 
 async function Scores({ project }: { project: Project }) {
-  const [supply, fees, tvl, activity] = await Promise.all([
-    getSupply(project.coingeckoId),
-    getFees(project.defillamaFees),
-    getTvl(project.defillamaChain),
-    getRepoActivity(project.github),
-  ]);
-  const card = buildScorecard({ project, supply, fees, tvl, activity });
+  const card = await loadScorecard(project);
   const pair = POPULAR_COMPARISONS.find(([a, b]) => a === project.slug || b === project.slug);
 
   return (
@@ -143,9 +134,7 @@ async function Scores({ project }: { project: Project }) {
         <p className="fine-print">
           Scores describe fundamentals, not price. They are not financial advice. Each is 0–10 from public data;
           missing data is shown as “Not scored”, never as 0.{" "}
-          <a href={METHODOLOGY_URL} target="_blank" rel="noreferrer">
-            How scores work
-          </a>
+          <Link href="/methodology#scorecard">How scores work</Link>
         </p>
       </section>
 
@@ -174,18 +163,21 @@ async function Scores({ project }: { project: Project }) {
 
       <section className="cat-card" aria-labelledby="latest-title">
         <h2 id="latest-title">Latest developments</h2>
-        <p className="cat-summary">
-          Sourced updates are on the way. Each one will show its source, its date and how far it has really progressed.
-        </p>
+        <p className="cat-question">Newest posts and releases from {project.name}’s official sources</p>
+        <Suspense fallback={<ProjectUpdatesSkeleton />}>
+          <ProjectUpdates project={project} />
+        </Suspense>
       </section>
 
-      {pair && (
-        <p className="compare-cta">
+      <p className="compare-cta">
+        {pair ? (
           <Link href={`/compare/${pair[0]}-vs-${pair[1]}`}>
             Compare {tickerForSlug(pair[0])} vs {tickerForSlug(pair[1])} →
           </Link>
-        </p>
-      )}
+        ) : (
+          <Link href={`/compare?a=${project.slug}`}>Compare {project.ticker} with another project →</Link>
+        )}
+      </p>
     </>
   );
 }

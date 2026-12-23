@@ -1,13 +1,22 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CoinLogo } from "@/components/CoinLogo";
+import { CompareScores, CompareScoresSkeleton } from "@/components/CompareScores";
 import { getMarkets } from "@/lib/market/coingecko";
-import { coingeckoIdForSlug } from "@/lib/projects";
+import { coingeckoIdForSlug, slugForCoingeckoId } from "@/lib/projects";
 import { formatCompact, formatCompactUsd, formatPct, formatUsd } from "@/lib/format";
 import type { MarketSnapshot } from "@/lib/market/types";
 
+export async function generateMetadata({ params }: PageProps<"/compare/[pair]">): Promise<Metadata> {
+  const { pair } = await params;
+  const ids = pair.split("-vs-").map(coingeckoIdForSlug);
+  const markets = ids.length === 2 ? await getMarkets(ids) : null;
+  const names = ids.map((id) => markets?.find((m) => m.id === id)?.symbol);
+  return { title: names.every(Boolean) ? `${names[0]} vs ${names[1]}` : "Compare" };
+}
 
 const ROWS: [string, (m: MarketSnapshot) => string][] = [
   ["Price", (m) => formatUsd(m.priceUsd)],
@@ -21,8 +30,8 @@ export default function ComparePage({ params }: PageProps<"/compare/[pair]">) {
     <>
       <SiteHeader />
       <main className="page">
-        <Link href="/" className="back">
-          ← Home
+        <Link href="/compare" className="back">
+          ← Compare other projects
         </Link>
         <Suspense fallback={<div className="skeleton" style={{ height: 200 }} />}>
           {params.then(({ pair }) => (
@@ -81,13 +90,16 @@ async function CompareBody({ pair }: { pair: string }) {
         </tbody>
       </table>
       <p className="source-line">Source: CoinGecko market data.</p>
-      <section className="coming">
-        <h2 className="col-title">Fundamentals comparison: coming soon</h2>
-        <ul>
-          {["Adoption", "Revenue", "Tokenomics", "Decentralization", "Strengths & weaknesses"].map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
+      <section className="compare-fundamentals" aria-labelledby="fundamentals-title">
+        <h2 id="fundamentals-title" className="col-title">
+          Scorecards
+        </h2>
+        <Suspense fallback={<CompareScoresSkeleton />}>
+          <CompareScores
+            a={{ coingeckoId: a.id, slug: slugForCoingeckoId(a.id), name: a.name }}
+            b={{ coingeckoId: b.id, slug: slugForCoingeckoId(b.id), name: b.name }}
+          />
+        </Suspense>
       </section>
     </>
   );
