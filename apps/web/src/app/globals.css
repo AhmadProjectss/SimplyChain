@@ -1529,3 +1529,44 @@ a.list-item:hover b {
     display: none;
   }
 }
+
+/* ---------- Scorecard: score bars and the "Not scored yet" card ---------- */
+.score-bar {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: var(--border-soft);
+  overflow: hidden;
+}
+.score-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--band);
+}
+.pending-list {
+  list-style: none;
+  margin-top: 12px;
+  display: grid;
+  gap: 12px;
+}
+.pending-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scroll-margin-top: 16px;
+}
+.pending-list b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.pending-q {
+  font-size: 13px;
+  color: var(--muted);
+}
+.pending-why {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
