@@ -143,13 +143,6 @@ async function Scores({ project }: { project: Project }) {
         </p>
       </section>
 
-      <div className="cat-list">
-        {detailed.map((c) => (
-          <CategoryCard key={c.key} c={c} />
-        ))}
-        <NotScoredCard categories={pending} />
-      </div>
-
       <section className="cat-card" id="partnerships" aria-labelledby="partnerships-title">
         <h2 id="partnerships-title">Partnerships</h2>
         <p className="cat-question">Governments, financial institutions and large companies, from {project.name}’s official blog</p>
@@ -160,6 +153,13 @@ async function Scores({ project }: { project: Project }) {
           Listed, not scored: an announcement alone doesn’t mean a partnership is used. Each entry links to its source.
         </p>
       </section>
+
+      <div className="cat-list">
+        {detailed.map((c) => (
+          <CategoryCard key={c.key} c={c} />
+        ))}
+        <NotScoredCard categories={pending} />
+      </div>
 
       <section className="cat-card" aria-labelledby="watch-title">
         <h2 id="watch-title">Things to watch</h2>
