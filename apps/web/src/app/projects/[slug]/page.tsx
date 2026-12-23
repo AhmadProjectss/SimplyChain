@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CoinLogo } from "@/components/CoinLogo";
 import { MarketStats } from "@/components/MarketStats";
-import { CategoryCard, ScoreRow } from "@/components/Score";
+import { CategoryCard, NotScoredCard, ScoreRow } from "@/components/Score";
 import { ProjectUpdates, ProjectUpdatesSkeleton } from "@/components/ProjectUpdates";
 import { getMarkets } from "@/lib/market/coingecko";
 import { loadScorecard } from "@/lib/scoring/load";
@@ -116,6 +116,10 @@ async function ProjectBody({ slug }: { slug: string }) {
 
 async function Scores({ project }: { project: Project }) {
   const card = await loadScorecard(project);
+  const scored = card.categories.filter((c) => c.score != null).length;
+  // Categories with no measurements at all go into one "Not scored yet" card at the end.
+  const detailed = card.categories.filter((c) => c.score != null || c.metrics.length > 0);
+  const pending = card.categories.filter((c) => c.score == null && c.metrics.length === 0);
   const pair = POPULAR_COMPARISONS.find(([a, b]) => a === project.slug || b === project.slug);
 
   return (
@@ -126,7 +130,7 @@ async function Scores({ project }: { project: Project }) {
             Scorecard
           </h2>
           <span className="early-tag" title="Fixed draft thresholds until we cover enough projects to compare peers">
-            Early · draft method
+            {scored} of {card.categories.length} scored · draft method
           </span>
         </div>
         <ScoreRow categories={card.categories} />
@@ -139,9 +143,10 @@ async function Scores({ project }: { project: Project }) {
       </section>
 
       <div className="cat-list">
-        {card.categories.map((c) => (
+        {detailed.map((c) => (
           <CategoryCard key={c.key} c={c} />
         ))}
+        <NotScoredCard categories={pending} />
       </div>
 
       <section className="cat-card" aria-labelledby="watch-title">

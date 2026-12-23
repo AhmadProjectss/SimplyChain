@@ -112,6 +112,18 @@ Thresholds below are **starting proposals** for a Layer 1 peer group unless note
 
 Evidence levels: individual app/partner claims count only at Level 4+ (usage). Caps from section B apply.
 
+**Implemented now (site v0.2, free sources only).** Daily active users aren't available for free across chains, so the site scores Adoption from what is:
+
+| Metric | Weight | Source |
+|---|---|---|
+| Transactions in the last 24 hours | 30% | Blockchair stats API (Bitcoin, Ethereum, XRP, Stellar, Cardano, Litecoin, Dogecoin, Bitcoin Cash) |
+| Value locked in apps (TVL) | 25% | DeFiLlama |
+| Stablecoins held on the network | 20% | DeFiLlama stablecoins |
+| DEX trading volume, last 30 days | 15% | DeFiLlama DEX overview |
+| Change in value locked, 6 months | 10% | DeFiLlama |
+
+The usual rule applies: a category needs data for at least half its weight, so a token without its own network (an app token) isn't scored on Adoption. Networks used mainly to hold or send value (Bitcoin) score lower on the app metrics; the transaction count balances that where Blockchair covers the chain.
+
 #### 2. Financial performance: does usage produce fees or revenue?
 
 | Metric | Weight | Source |

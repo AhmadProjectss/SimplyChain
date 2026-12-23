@@ -41,10 +41,33 @@ export function ScoreRow({ categories }: { categories: CategoryResult[] }) {
               {c.score != null && <small>/10</small>}
             </span>
             <span className="score-row-band">{c.band ?? "Not scored"}</span>
+            <span className={`score-bar ${c.band ? BAND_CLASS[c.band] : "band-none"}`} aria-hidden>
+              {c.score != null && <i style={{ width: `${Math.max(c.score, 0.5) * 10}%` }} />}
+            </span>
           </a>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Categories with no data at all yet, in one compact card instead of several near-empty ones. */
+export function NotScoredCard({ categories }: { categories: CategoryResult[] }) {
+  if (categories.length === 0) return null;
+  return (
+    <section className="cat-card cat-pending" aria-labelledby="pending-title">
+      <h2 id="pending-title">Not scored yet</h2>
+      <p className="cat-question">Categories we can’t measure from free, public data yet</p>
+      <ul className="pending-list">
+        {categories.map((c) => (
+          <li key={c.key} id={c.key}>
+            <b>{c.title}</b>
+            <span className="pending-q">{c.question}</span>
+            {c.missing && <span className="pending-why">{c.missing}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
