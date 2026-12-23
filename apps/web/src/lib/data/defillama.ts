@@ -98,3 +98,76 @@ export async function getTvl(chain: string | undefined): Promise<TvlInfo | null>
     return null;
   }
 }
+
+// ---------- DEX trading volume on a chain ----------
+
+export type DexVolumeInfo = {
+  volume30dUsd: number;
+  /** % change: last 30 days vs the 30 days before. */
+  change30dPct: number | null;
+  pageUrl: string;
+};
+
+type LlamaOverview = { total30d?: number | null; total60dto30d?: number | null };
+
+async function fetchDexVolume(chain: string): Promise<DexVolumeInfo> {
+  "use cache";
+  cacheLife({ stale: 3600, revalidate: 6 * 3600, expire: 86400 });
+
+  const o = await llamaFetch<LlamaOverview>(
+    `/overview/dexs/${encodeURIComponent(chain)}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`,
+  );
+  if (o.total30d == null) throw new Error(`No DEX volume for ${chain}`);
+  return {
+    volume30dUsd: o.total30d,
+    change30dPct: o.total60dto30d ? (o.total30d / o.total60dto30d - 1) * 100 : null,
+    pageUrl: `https://defillama.com/dexs/chain/${encodeURIComponent(chain.toLowerCase())}`,
+  };
+}
+
+export async function getDexVolume(chain: string | undefined): Promise<DexVolumeInfo | null> {
+  if (!chain) return null;
+  try {
+    return await fetchDexVolume(chain);
+  } catch (err) {
+    console.warn("[defillama] DEX volume unavailable:", (err as Error).message);
+    return null;
+  }
+}
+
+// ---------- Stablecoins held on a chain ----------
+
+export type StablecoinInfo = { stablecoinsUsd: number; pageUrl: string };
+
+/** One request covers every chain, so it's fetched once and cached. */
+async function fetchStablecoinChains(): Promise<{ name: string; usd: number }[]> {
+  "use cache";
+  cacheLife({ stale: 3600, revalidate: 6 * 3600, expire: 86400 });
+
+  const res = await fetch("https://stablecoins.llama.fi/stablecoinchains", {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`DeFiLlama stablecoins ${res.status}`);
+  const chains = (await res.json()) as { name: string; totalCirculatingUSD?: Record<string, number> }[];
+  return chains.map((c) => ({
+    name: c.name,
+    usd: Object.values(c.totalCirculatingUSD ?? {}).reduce((a, v) => a + (v || 0), 0),
+  }));
+}
+
+export async function getStablecoins(chain: string | undefined): Promise<StablecoinInfo | null> {
+  if (!chain) return null;
+  try {
+    const found = (await fetchStablecoinChains()).find((c) => c.name.toLowerCase() === chain.toLowerCase());
+    // Not listed means DeFiLlama doesn't track stablecoins there: missing data, not zero.
+    if (!found) return null;
+    return {
+      stablecoinsUsd: found.usd,
+      pageUrl: `https://defillama.com/stablecoins/${encodeURIComponent(found.name)}`,
+    };
+  } catch (err) {
+    console.warn("[defillama] stablecoins unavailable:", (err as Error).message);
+    return null;
+  }
+}

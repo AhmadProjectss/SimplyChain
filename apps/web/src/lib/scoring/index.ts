@@ -13,9 +13,10 @@
  */
 import type { Project } from "@/lib/projects";
 import type { SupplyInfo } from "@/lib/market/coingecko";
-import type { FeesInfo, TvlInfo } from "@/lib/data/defillama";
+import type { DexVolumeInfo, FeesInfo, StablecoinInfo, TvlInfo } from "@/lib/data/defillama";
 import type { RepoActivity } from "@/lib/data/github";
-import { formatCompactUsd } from "@/lib/format";
+import type { TxInfo } from "@/lib/data/blockchair";
+import { formatCompact, formatCompactUsd } from "@/lib/format";
 
 export type Source = { name: string; url: string };
 
@@ -56,6 +57,10 @@ export type ScoreInputs = {
   fees: FeesInfo | null;
   tvl: TvlInfo | null;
   activity: RepoActivity | null;
+  /** Adoption inputs; optional so older callers still build a scorecard (Adoption is then not scored). */
+  dex?: DexVolumeInfo | null;
+  stablecoins?: StablecoinInfo | null;
+  transactions?: TxInfo | null;
 };
 
 // ---------- helpers ----------
@@ -106,37 +111,86 @@ const SRC = {
 
 // ---------- categories ----------
 
-function adoption({ project, tvl }: ScoreInputs): CategoryResult {
-  const tvlSource = tvl ? { name: "DeFiLlama", url: tvl.pageUrl } : undefined;
+/**
+ * Adoption from free on-chain sources: transactions counted on the chain itself (Blockchair), and the money
+ * held and traded in the network's apps (DeFiLlama). Daily active users aren't available from free sources yet.
+ * Networks used mainly to hold or send value (like Bitcoin) have little app activity, so their score leans on
+ * transactions; the summary says so.
+ */
+function adoption({ project, tvl, dex, stablecoins, transactions }: ScoreInputs): CategoryResult {
+  const llama = (url: string): Source => ({ name: "DeFiLlama", url });
+  const isChain = !!project.defillamaChain;
+  const na = isChain ? "Unavailable" : "Not applicable";
+
   const metrics: MetricResult[] = [
-    { label: "Daily active users", display: "Not collected yet", score: null, weight: 0.35 },
-    { label: "Daily transactions", display: "Not collected yet", score: null, weight: 0.25 },
+    {
+      label: "Transactions in the last 24 hours",
+      display: transactions ? formatCompact(transactions.transactions24h) : "Not available for this network",
+      score: transactions
+        ? byThresholds(transactions.transactions24h, [[3e6, 10], [1e6, 9], [5e5, 8], [2e5, 7], [1e5, 6], [5e4, 5], [2e4, 4], [5e3, 3], [1e3, 2], [1, 1]])
+        : null,
+      weight: 0.3,
+      source: transactions ? { name: "Blockchair", url: transactions.pageUrl } : undefined,
+      note: "Counted on the chain itself, including automated transactions. Not yet available for every network.",
+    },
     {
       label: "Value locked in apps (TVL)",
-      display: tvl ? formatCompactUsd(tvl.tvlUsd) : project.defillamaChain ? "Unavailable" : "Not applicable",
+      display: tvl ? formatCompactUsd(tvl.tvlUsd) : na,
       score: tvl ? byThresholds(tvl.tvlUsd, [[3e10, 10], [1e10, 9], [3e9, 8], [1e9, 7], [3e8, 6], [1e8, 5], [3e7, 4], [1e7, 3], [1e6, 2], [1, 1]]) : null,
-      weight: 0.2,
-      source: tvlSource,
+      weight: 0.25,
+      source: tvl ? llama(tvl.pageUrl) : undefined,
+      note: "Money deposited in the network's apps, such as lending and trading.",
     },
     {
-      label: "Change in active users, 6 months",
-      display: "Not collected yet",
-      score: null,
+      label: "Stablecoins held on the network",
+      display: stablecoins ? formatCompactUsd(stablecoins.stablecoinsUsd) : na,
+      score: stablecoins
+        ? byThresholds(stablecoins.stablecoinsUsd, [[3e10, 10], [1e10, 9], [3e9, 8], [1e9, 7], [3e8, 6], [1e8, 5], [3e7, 4], [1e7, 3], [1e6, 2], [1, 1]])
+        : null,
       weight: 0.2,
-      note: tvl?.change6mPct != null ? `For reference, value locked changed ${pct(tvl.change6mPct, 0)} in 6 months.` : undefined,
+      source: stablecoins ? llama(stablecoins.pageUrl) : undefined,
+      note: "Dollar-pegged tokens people keep on the network to pay and save: a sign of everyday use.",
+    },
+    {
+      label: "Trading on its exchanges (DEX), last 30 days",
+      display: dex ? formatCompactUsd(dex.volume30dUsd) : na,
+      score: dex
+        ? byThresholds(dex.volume30dUsd, [[1e10, 10], [3e9, 9], [1e9, 8], [3e8, 7], [1e8, 6], [3e7, 5], [1e7, 4], [3e6, 3], [1e6, 2], [1, 1]])
+        : null,
+      weight: 0.15,
+      source: dex ? llama(dex.pageUrl) : undefined,
+    },
+    {
+      label: "Change in value locked, 6 months",
+      display: tvl?.change6mPct != null ? pct(tvl.change6mPct, 0) : na,
+      score: tvl?.change6mPct != null ? byThresholds(tvl.change6mPct, [[50, 9], [15, 7], [-15, 5], [-50, 3]], 1) : null,
+      weight: 0.1,
+      source: tvl ? llama(tvl.pageUrl) : undefined,
+      note: "A sudden large change can come from which apps DeFiLlama counts, not only from real usage.",
     },
   ];
+  const score = combine(metrics);
+
+  const parts: string[] = [];
+  if (transactions) parts.push(`The network handled about ${formatCompact(transactions.transactions24h)} transactions in the last day.`);
+  if (tvl) parts.push(`Apps on ${project.name} hold about ${formatCompactUsd(tvl.tvlUsd)}${stablecoins ? `, and ${formatCompactUsd(stablecoins.stablecoinsUsd)} of stablecoins sit on it` : ""}.`);
+  if (dex) parts.push(`About ${formatCompactUsd(dex.volume30dUsd)} was traded on its exchanges in the last 30 days.`);
+  if (transactions && tvl && tvl.tvlUsd < 1e9) parts.push("It is used more for sending value than for apps.");
+
   return {
     key: "adoption",
     title: "Adoption",
     question: "Is it actually used?",
-    score: null,
-    band: null,
-    summary: tvl
-      ? `Apps on ${project.name} hold about ${formatCompactUsd(tvl.tvlUsd)} of value. User and transaction counts are not collected yet.`
-      : "We don't collect usage data for this project yet.",
+    score,
+    band: score == null ? null : bandFor(score),
+    summary: parts.length ? parts.join(" ") : "We don't have usage data for this project yet.",
     metrics,
-    missing: "Needs daily users and transactions from the network's own data, which we haven't connected yet.",
+    missing:
+      score == null
+        ? isChain
+          ? "Not enough usage data from our free sources for this network yet."
+          : "Adoption is measured for networks. This token runs on another network, so its own usage isn't measured yet."
+        : undefined,
   };
 }
 
@@ -408,7 +462,8 @@ function watchPoints({ project, supply, fees, activity }: ScoreInputs): string[]
   const issuanceUsd =
     supply?.newSupply1y != null && supply.priceUsd != null ? Math.max(0, supply.newSupply1y) * supply.priceUsd : null;
 
-  if (fees?.revenueAnnualUsd != null && issuanceUsd != null && issuanceUsd > 0) {
+  // With zero revenue, "keeps no revenue" below says it; "covers 0.0%" would only repeat it.
+  if (fees?.revenueAnnualUsd != null && fees.revenueAnnualUsd > 0 && issuanceUsd != null && issuanceUsd > 0) {
     const cover = (fees.revenueAnnualUsd / issuanceUsd) * 100;
     if (cover < 25)
       out.push(

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const FULL_METHOD_URL = "https://github.com/AhmadProjectss/SimplyChain/blob/main/docs/03-scorecard.md";
 
 const CATEGORIES: [string, string, string][] = [
-  ["Adoption", "Is it actually used?", "Activity on the network and the money held in its apps."],
+  ["Adoption", "Is it actually used?", "Daily transactions, money held in its apps, stablecoins on the network and trading on its exchanges."],
   ["Revenue", "Does usage produce fees or revenue?", "Fees users pay, what the protocol keeps, and whether that covers the new tokens it creates."],
   ["Tokenomics", "Is the token design healthy, and is the token needed?", "How fast supply grows, how much isn’t circulating yet, and what the token is for."],
   ["Development", "Is it being actively built?", "People committing code each week, code changes, releases and contributors on GitHub."],
@@ -29,7 +29,8 @@ const BANDS: [string, string, string][] = [
 
 const SOURCES: [string, string, string][] = [
   ["CoinGecko", "https://www.coingecko.com", "Prices, market cap, supply and the list of covered coins"],
-  ["DeFiLlama", "https://defillama.com", "Fees, revenue and value locked in apps"],
+  ["DeFiLlama", "https://defillama.com", "Fees, revenue, value locked in apps, stablecoins and exchange trading"],
+  ["Blockchair", "https://blockchair.com", "Daily transactions, counted on the chain itself"],
   ["GitHub", "https://github.com", "Code activity and software releases"],
   ["Official blogs", "", "Each project’s own blog, for news and upcoming dates"],
 ];
