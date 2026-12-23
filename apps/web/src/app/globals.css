@@ -771,7 +771,7 @@ a.list-item:hover b {
 .score-row {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* one tile per scorecard category */
   border: 1px solid var(--border-soft);
   border-radius: 16px;
   overflow: hidden;
@@ -981,17 +981,23 @@ a.list-item:hover b {
 }
 
 @media (max-width: 767px) {
+  /* Phones: 3 tiles on the first line, the other 2 sharing the second line, with no empty slot. */
   .score-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .score-row li {
+    grid-column: span 2;
   }
   .score-row li + li {
     border-left: 0;
   }
-  .score-row li:nth-child(3n + 2),
-  .score-row li:nth-child(3n + 3) {
+  .score-row li:nth-child(2),
+  .score-row li:nth-child(3),
+  .score-row li:nth-child(5) {
     border-left: 1px solid var(--border-soft);
   }
   .score-row li:nth-child(n + 4) {
+    grid-column: span 3;
     border-top: 1px solid var(--border-soft);
   }
 }
