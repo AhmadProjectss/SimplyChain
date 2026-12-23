@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import type { Candidate } from "./collect";
+import { isAboutProject, RELEVANCE_RULE } from "./relevance";
 
 /**
  * Picks this week's highlights (up to COUNT) from the candidates.
@@ -49,7 +50,7 @@ const SYSTEM = `You pick the week's most important good news about crypto projec
 
 You receive candidate items from official sources only: each project's own blog and its GitHub software releases.
 
-Choose up to ${COUNT} items, each from a different project, ranked by real-world importance. Good picks: a major upgrade or feature going live, a real partnership or institutional adoption, a big product launch, meaningful growth in usage. Weak picks: routine maintenance releases, bug-fix-only releases, event recaps, hiring posts, newsletters, community calls, marketing with no concrete change. Skip anything negative (hacks, outages, delays): this section is for positive developments only. If fewer items are worth showing, return fewer.
+Choose up to ${COUNT} items, each from a different project, ranked by real-world importance. Good picks: a major upgrade or feature going live, a real partnership or institutional adoption, a big product launch, meaningful growth in usage. Weak picks: routine maintenance releases, bug-fix-only releases, event recaps, hiring posts, newsletters, community calls, marketing with no concrete change. Skip anything negative (hacks, outages, delays): this section is for positive developments only. ${RELEVANCE_RULE} If fewer items are worth showing, return fewer.
 
 For each pick write 1 to 3 short sentences:
 - Plain words a beginner understands. Explain any technical term in a few words, or leave it out.
@@ -121,7 +122,7 @@ function judgeWithKeywords(candidates: Candidate[]): Highlights {
   // Without AI, raw release notes are too technical to show a beginner, so only blog posts are used.
   // Fewer cards is better than unreadable ones.
   const scored = candidates
-    .filter((c) => c.kind === "blog" && c.excerpt.length >= 40 && mentionsProject(c))
+    .filter((c) => c.kind === "blog" && c.excerpt.length >= 40 && isAboutProject(c))
     .map((c) => {
       const t = `${c.title} ${c.excerpt}`;
       let score = GOOD.reduce((s, [re, pts]) => s + (re.test(t) ? pts : 0), 0);
@@ -142,16 +143,6 @@ function judgeWithKeywords(candidates: Candidate[]): Highlights {
     if (items.length === COUNT) break;
   }
   return { items, method: "keywords", generatedAt: new Date().toISOString() };
-}
-
-/**
- * Some official blogs also post general market news (an exchange's blog writing about Bitcoin, say).
- * Without AI to judge relevance, a post must at least name its project or ticker.
- */
-function mentionsProject(c: Candidate): boolean {
-  const t = `${c.title} ${c.excerpt}`;
-  const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return [c.projectName, c.ticker].some((name) => name && new RegExp(`\\b${escape(name)}\\b`, "i").test(t));
 }
 
 function firstSentences(s: string, max = 220): string {
