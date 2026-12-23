@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import type { Candidate } from "@/lib/news/collect";
+import { isAboutProject, RELEVANCE_RULE } from "@/lib/news/relevance";
 import { findDates, mentionsDate, sentenceAt } from "./dates";
 import type { EventCertainty, EventKind, UpcomingEvent } from "./types";
 
@@ -58,6 +59,7 @@ You receive passages from official sources only: each project's own blog and its
 
 Rules:
 - Include events whether they are positive or negative for the project. Unlocks, shutdowns and delays count.
+- ${RELEVANCE_RULE}
 - Skip conferences, webinars, AMAs, hackathons, community calls, grant or job application deadlines, and anything dated outside the window.
 - If an event appears in several items, list it once, with the date from the newest item (dates are often rescheduled).
 - certainty: "confirmed" when the project states a specific date it has set; "estimated" when it says expected, targeted, tentative, around, no earlier than, or gives only a month or range.
@@ -189,7 +191,7 @@ function extractWithKeywords(candidates: Candidate[], from: Date, to: Date): Upc
   const seen = new Set<string>();
   for (const c of candidates) {
     // Without AI, raw release notes are too technical to show a beginner: blog posts only.
-    if (c.kind !== "blog") continue;
+    if (c.kind !== "blog" || !isAboutProject(c)) continue;
     for (const d of findDates(c.excerpt, c.publishedAt)) {
       if (!inWindow(d.date, "day", from, to)) continue;
       const sentence = sentenceAt(c.excerpt, d.at);
