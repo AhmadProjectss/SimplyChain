@@ -10,8 +10,9 @@ Each project is scored across six categories. Every score is backed by **evidenc
 | Financial performance | Fees, revenue and profitability |
 | Tokenomics | Supply, inflation and token utility |
 | Development | Developer activity and innovation |
-| Institutional adoption | Real integrations and usage |
 | Decentralization | Network distribution and governance |
+
+> **Change (December 2026):** Institutional adoption is no longer a score. Next to Adoption it read as a duplicate, and a fair score needs a hand review of every claim. The site now shows a **Partnerships list** instead: deals with governments, financial institutions and large companies, found in each project's official blog by the weekly job (Claude reads the posts). Each entry gives the status (announced, live or in use), quotes the words it comes from, which are checked against the post, and links to it. The list is kept from week to week, in the `partnerships` table and in `data/weekly.json`. Section 5 below is the original design, kept for reference.
 
 ## Each score contains
 
@@ -178,7 +179,7 @@ Evidence levels: "token will be used for X" is Level 1 and doesn't count toward 
 
 Notes: count only repos the project marks as official, and ignore forks and bots to avoid gaming. Closed-source development is scored "—" for the missing parts, not 0, with a note.
 
-#### 5. Institutional adoption: are real organisations using it?
+#### 5. Institutional adoption: are real organisations using it? *(replaced by the Partnerships list, see above)*
 
 Scored from a **list of claims**, not one metric.
 

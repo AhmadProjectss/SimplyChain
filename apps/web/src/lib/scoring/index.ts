@@ -29,7 +29,7 @@ export type MetricResult = {
   note?: string;
 };
 
-export type CategoryKey = "adoption" | "financial" | "tokenomics" | "development" | "institutional" | "decentralization";
+export type CategoryKey = "adoption" | "financial" | "tokenomics" | "development" | "decentralization";
 
 export type CategoryResult = {
   key: CategoryKey;
@@ -398,20 +398,6 @@ function devSummary(activity: RepoActivity | null): string {
   return `About ${Math.round(devs)} people commit code each week, making ${changes}.`;
 }
 
-function institutional(): CategoryResult {
-  return {
-    key: "institutional",
-    title: "Institutional adoption",
-    question: "Are real organisations using it?",
-    score: null,
-    band: null,
-    summary: "We haven't reviewed this project's partnerships yet.",
-    metrics: [],
-    missing:
-      "Scored from reviewed partnership claims: announced, integrated, deployed, used, or earning revenue. Announcements alone count for nothing. This review hasn't been done yet.",
-  };
-}
-
 function decentralization(): CategoryResult {
   return {
     key: "decentralization",
@@ -434,7 +420,6 @@ export function buildScorecard(inputs: ScoreInputs): Scorecard {
     financial(inputs),
     tokenomics(inputs),
     development(inputs),
-    institutional(),
     decentralization(),
   ];
   return { categories, profileLine: profileLine(categories), watchPoints: watchPoints(inputs) };
@@ -453,7 +438,7 @@ function profileLine(categories: CategoryResult[]): string {
     .map((b) => `${b.toLowerCase()} ${join(groups[b])}`);
   let line = parts.length ? `${parts.join("; ")}.` : "Not enough data to score yet.";
   line = line.charAt(0).toUpperCase() + line.slice(1);
-  if (unscored.length) line += ` Not scored yet: ${join(unscored)}.`;
+  if (unscored.length) line += ` No data yet: ${join(unscored)}.`;
   return line;
 }
 

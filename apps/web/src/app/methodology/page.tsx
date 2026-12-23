@@ -15,7 +15,6 @@ const CATEGORIES: [string, string, string][] = [
   ["Revenue", "Does usage produce fees or revenue?", "Fees users pay, what the protocol keeps, and whether that covers the new tokens it creates."],
   ["Tokenomics", "Is the token design healthy, and is the token needed?", "How fast supply grows, how much isn’t circulating yet, and what the token is for."],
   ["Development", "Is it being actively built?", "People committing code each week, code changes, releases and contributors on GitHub."],
-  ["Institutional adoption", "Are real organisations using it?", "Reviewed partnership claims. An announcement alone counts for nothing."],
   ["Decentralization", "Who controls the network?", "Independent node operators, voting power and who can join. Not collected yet."],
 ];
 
@@ -24,7 +23,7 @@ const BANDS: [string, string, string][] = [
   ["5–7", "Moderate", "band-moderate"],
   ["2–4", "Weak", "band-weak"],
   ["0–1", "Very weak", "band-veryweak"],
-  ["—", "Not scored", "band-none"],
+  ["", "No data yet", "band-none"],
 ];
 
 const SOURCES: [string, string, string][] = [
@@ -32,7 +31,7 @@ const SOURCES: [string, string, string][] = [
   ["DeFiLlama", "https://defillama.com", "Fees, revenue, value locked in apps, stablecoins and exchange trading"],
   ["Blockchair", "https://blockchair.com", "Daily transactions, counted on the chain itself"],
   ["GitHub", "https://github.com", "Code activity and software releases"],
-  ["Official blogs", "", "Each project’s own blog, for news and upcoming dates"],
+  ["Official blogs", "", "Each project’s own blog, for news, upcoming dates and partnerships"],
 ];
 
 export default function MethodologyPage() {
@@ -57,10 +56,10 @@ export default function MethodologyPage() {
               <b>Official and public sources.</b> Every number and every news item links to where it came from.
             </li>
             <li>
-              <b>Missing data is never a zero.</b> If we can’t measure something, it says “Not scored”.
+              <b>Missing data is never a zero.</b> If we can’t measure something, it says “No data yet”.
             </li>
             <li>
-              <b>No overall score.</b> Six separate scores, because a project can be strong in one and weak in another.
+              <b>No overall score.</b> Five separate scores, because a project can be strong in one and weak in another.
             </li>
           </ul>
         </section>
@@ -75,7 +74,7 @@ export default function MethodologyPage() {
 
         <section id="scorecard" aria-labelledby="scorecard-title">
           <h2 id="scorecard-title">The scorecard</h2>
-          <p>Each project gets six scores from 0 to 10, built from measured data, each with a plain-language summary.</p>
+          <p>Each project gets five scores from 0 to 10, built from measured data, each with a plain-language summary.</p>
           <table className="compare-table method-table">
             <thead>
               <tr>
@@ -105,7 +104,7 @@ export default function MethodologyPage() {
             {BANDS.map(([range, label, cls]) => (
               <li key={label}>
                 <span className={`score-badge ${cls}`}>
-                  <b>{range}</b>
+                  {range && <b>{range}</b>}
                   <span>{label}</span>
                 </span>
               </li>
@@ -133,6 +132,12 @@ export default function MethodologyPage() {
               <b>Upcoming</b> lists dated events in the next two months: upgrades, votes, launches, unlocks and
               deadlines, positive or negative. Each event must quote the words that state its date, and that quote is
               checked against the source.
+            </li>
+            <li>
+              <b>Partnerships</b> on each project page list deals with governments, financial institutions and large
+              companies that the project announced on its official blog. AI reads the posts; each entry quotes the
+              words it comes from, says whether it is only announced, live, or in real use, and links to the post. It
+              is a list of facts, not a score: an announcement alone doesn’t mean the partnership is used.
             </li>
           </ul>
         </section>
