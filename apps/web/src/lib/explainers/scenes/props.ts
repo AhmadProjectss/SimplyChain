@@ -312,12 +312,13 @@ export type Row = {
   shown?: (i: number) => number; // 0–1, how far block i has arrived
   linked?: (i: number) => number; // 0–1, the link from block i back to the one before it
   broken?: (i: number) => boolean;
+  color?: (i: number) => string | undefined;
   phase?: number;
 };
 
 /** Four linked blocks. Returns the point above each one. */
 export function chainRow(w: World, t: number, o: Row): Point[] {
-  const { shown = () => 1, linked = () => 1, broken = () => false, phase = 0 } = o;
+  const { shown = () => 1, linked = () => 1, broken = () => false, color = () => undefined, phase = 0 } = o;
   const places = [0, 1, 2, 3].map((i) => w.ground(o.from[0] + o.step[0] * i, o.from[1] + o.step[1] * i));
   const z = places.map((_, i) => bob(t, phase + i * 0.9, 0.12) + lerp(9, 0, shown(i)));
   const a = o.size / 2;
@@ -325,7 +326,7 @@ export function chainRow(w: World, t: number, o: Row): Point[] {
     if (shown(i) <= 0) return;
     w.lift(z[i], () => {
       w.island(x, y, o.size * 1.6, broken(i) ? "#ffdedb" : "#d9d2ff", "#9d8fe6");
-      w.add(x + y, (c) => w.box(c, [x - a, y - a, 0], o.size, o.size, o.size, broken(i) ? RED : PURPLE));
+      w.add(x + y, (c) => w.box(c, [x - a, y - a, 0], o.size, o.size, o.size, color(i) ?? (broken(i) ? RED : PURPLE)));
     });
     if (i === 0 || linked(i) <= 0) return;
     const start: Point = [x - a, y, a + z[i]];

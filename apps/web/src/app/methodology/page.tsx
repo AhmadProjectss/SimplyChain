@@ -134,10 +134,11 @@ export default function MethodologyPage() {
               checked against the source.
             </li>
             <li>
-              <b>Partnerships</b> on each project page list deals with governments, financial institutions and large
+              <b>Partnerships and adoption</b> on each project page list deals with governments, financial institutions and large
               companies that the project announced on its official blog. AI reads the posts; each entry quotes the
               words it comes from, says whether it is only announced, live, or in real use, and links to the post. It
-              is a list of facts, not a score: an announcement alone doesn’t mean the partnership is used.
+              is a list of facts, not a score: an announcement alone doesn’t mean the partnership is used. Bitcoin has no
+              company or official blog, so its entries are checked by hand against government, company and news sources.
             </li>
           </ul>
         </section>

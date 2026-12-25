@@ -268,7 +268,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         term: "Oracles",
-        caption: "A smart contract can’t go online. Oracles, such as Chainlink, bring it outside data.",
+        caption: "A smart contract can’t go online. Oracles, such as Chainlink, send it information like prices.",
       },
     ],
     takeaways: [

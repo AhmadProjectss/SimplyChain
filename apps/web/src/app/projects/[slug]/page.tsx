@@ -12,6 +12,7 @@ import { ProjectPartnerships, ProjectPartnershipsSkeleton } from "@/components/P
 import { getMarkets } from "@/lib/market/coingecko";
 import { loadScorecard } from "@/lib/scoring/load";
 import { explainerFor } from "@/lib/explainers";
+import { lessonBySlug } from "@/lib/learn/lessons";
 import { getProject, isCovered, COVERAGE_SIZE } from "@/lib/coins";
 import {
   POPULAR_COMPARISONS,
@@ -67,6 +68,7 @@ async function ProjectBody({ slug }: { slug: string }) {
   const inScope = covered ?? !!reviewed;
   const project = inScope ? await getProject(id) : null;
   const explainer = explainerFor(id);
+  const lessons = (explainer?.lessons ?? []).flatMap((s) => lessonBySlug(s) ?? []);
   const name = m?.name ?? project?.name ?? reviewed!.name;
   const ticker = m?.symbol ?? project?.ticker ?? reviewed!.ticker;
 
@@ -98,9 +100,17 @@ async function ProjectBody({ slug }: { slug: string }) {
       {explainer && (
         <>
           <VisualExplainer explainer={explainer} title={`How ${name} works`} />
-          <p className="learn-hint">
-            New to crypto? Start with <Link href="/learn/what-is-a-blockchain">What is a blockchain?</Link>
-          </p>
+          {lessons.length > 0 && (
+            <p className="learn-hint">
+              New to crypto? Start with{" "}
+              {lessons.map((l, i) => (
+                <span key={l.slug}>
+                  {i > 0 && " · "}
+                  <Link href={`/learn/${l.slug}`}>{l.title}</Link>
+                </span>
+              ))}
+            </p>
+          )}
         </>
       )}
 
