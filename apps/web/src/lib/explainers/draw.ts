@@ -5,6 +5,7 @@ export type DrawFrame = (c: Ctx, t: number, font: string) => void;
 
 /** One entry per explainer (../explainers/index.ts) and lesson (../learn/lessons.ts). Loaded in the browser, only on the page that needs it. */
 const DRAWINGS: Record<string, () => Promise<DrawFrame>> = {
+  bitcoin: () => import("./scenes/bitcoin").then((m) => m.drawBitcoin),
   chainlink: () => import("./scenes/chainlink").then((m) => m.drawChainlink),
   "what-is-a-blockchain": () => import("./scenes/blockchain").then((m) => m.drawBlockchain),
   "blocks-and-transactions": () => import("./scenes/transactions").then((m) => m.drawTransactions),

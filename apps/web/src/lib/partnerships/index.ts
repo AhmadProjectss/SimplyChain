@@ -1,3 +1,4 @@
+import adoption from "../../../data/adoption.json";
 import saved from "../../../data/weekly.json";
 import { cacheLife } from "@/lib/cache";
 import { getPool } from "@/lib/db";
@@ -127,7 +128,20 @@ export async function savePartnerships(items: Partnership[]): Promise<void> {
  * One project's partnerships, newest first, for its page. null = never collected (no list saved at all),
  * as opposed to [] = collected, none found.
  */
+/**
+ * Everything to show for a project: entries checked by hand first, in the file's order, then what the weekly
+ * job found. The hand-checked file (data/adoption.json) covers what no official blog reports: Bitcoin, for
+ * example, has no company behind it. Null means nothing has been collected yet.
+ */
 export async function getPartnerships(coingeckoId: string): Promise<Partnership[] | null> {
+  const checked = (adoption as Partnership[]).filter((p) => p.coingeckoId === coingeckoId);
+  const found = await getFoundPartnerships(coingeckoId);
+  if (checked.length === 0) return found;
+  const keys = new Set(checked.map(partnershipKey));
+  return [...checked, ...(found ?? []).filter((p) => !keys.has(partnershipKey(p)))];
+}
+
+async function getFoundPartnerships(coingeckoId: string): Promise<Partnership[] | null> {
   "use cache";
   cacheLife({ stale: 3600, revalidate: 6 * 3600, expire: 7 * 86_400 });
 

@@ -22,8 +22,8 @@ function Head({ name, count }: { name: string; count?: number }) {
   return (
     <div className="partners-head">
       <div>
-        <h2 id="partnerships-title">Partnerships</h2>
-        <p className="partners-sub">Governments, banks and large companies working with {name}</p>
+        <h2 id="partnerships-title">Partnerships and adoption</h2>
+        <p className="partners-sub">Governments, banks and large companies using or working with {name}</p>
       </div>
       {count != null && count > 0 && <span className="partners-count">{count} found</span>}
     </div>
@@ -41,15 +41,16 @@ function Card({ p }: { p: Partnership }) {
       <b className="partner-name">{p.partner}</b>
       <p className="partner-summary">{p.summary}</p>
       <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="partner-source">
-        Official blog · {month.format(new Date(p.sourceDate))} ↗
+        {new URL(p.sourceUrl).hostname.replace(/^www\./, "")} · {month.format(new Date(p.sourceDate))} ↗
       </a>
     </li>
   );
 }
 
-/** Partnerships with governments, financial institutions and large companies, from the project's official posts. */
+/** Partnerships with governments, financial institutions and large companies, from official posts and hand-checked sources. */
 export async function ProjectPartnerships({ project }: { project: Project }) {
-  if (!project.blogFeed) {
+  const items = await getPartnerships(project.coingeckoId);
+  if (!project.blogFeed && !items?.length) {
     return (
       <>
         <Head name={project.name} />
@@ -59,7 +60,6 @@ export async function ProjectPartnerships({ project }: { project: Project }) {
       </>
     );
   }
-  const items = await getPartnerships(project.coingeckoId);
   if (items == null || items.length === 0) {
     return (
       <>
@@ -93,7 +93,7 @@ export async function ProjectPartnerships({ project }: { project: Project }) {
         </details>
       )}
       <p className="partners-note">
-        Listed, not scored: an announcement alone doesn’t mean a partnership is in use. Each card links to its source.
+        Listed, not scored: an announcement alone doesn’t mean it’s in use. Each card links to its source.
       </p>
     </>
   );
