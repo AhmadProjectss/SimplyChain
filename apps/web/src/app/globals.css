@@ -1801,6 +1801,38 @@ a.list-item:hover b {
   }
 }
 
+/* A project with an explainer: its name, description, scene and explanation fit on one screen. */
+.project-intro .page-head {
+  margin-bottom: 12px;
+}
+.project-intro .page-head h1 {
+  font-size: 26px;
+  line-height: 1.2;
+}
+.project-intro .page-head .sub {
+  margin-top: 0;
+}
+.project-intro .explainer {
+  max-width: none;
+  margin: 0 0 16px;
+}
+.project-intro .explainer .lead {
+  margin-bottom: 4px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.project-intro .token-use {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.project-intro .visual-title {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+.project-intro .visual-stage {
+  --around: 368px;
+}
+
 /* ---------- Learn ---------- */
 .learn-hint {
   margin: -24px 0 36px;
