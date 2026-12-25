@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CoinLogo } from "@/components/CoinLogo";
 import { MarketStats } from "@/components/MarketStats";
 import { CategoryCard, NotScoredCard, ScoreRow } from "@/components/Score";
+import { ScrollIntoView } from "@/components/ScrollIntoView";
 import { VisualExplainer } from "@/components/VisualExplainer";
 import { ProjectUpdates, ProjectUpdatesSkeleton } from "@/components/ProjectUpdates";
 import { ProjectPartnerships, ProjectPartnershipsSkeleton } from "@/components/ProjectPartnerships";
@@ -99,7 +100,9 @@ async function ProjectBody({ slug }: { slug: string }) {
 
       {explainer && (
         <>
-          <VisualExplainer explainer={explainer} title={`How ${name} works`} />
+          <ScrollIntoView key={slug}>
+            <VisualExplainer explainer={explainer} title={`How ${name} works`} />
+          </ScrollIntoView>
           {lessons.length > 0 && (
             <p className="learn-hint">
               New to crypto? Start with{" "}

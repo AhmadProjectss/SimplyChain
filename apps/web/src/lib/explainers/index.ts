@@ -59,6 +59,54 @@ const EXPLAINERS: Explainer[] = [
     lessons: ["blocks-and-transactions", "nodes-and-validators", "wallets-and-keys"],
   },
   {
+    // Sources: https://ethereum.org/what-is-ethereum/
+    //          https://ethereum.org/developers/docs/evm/
+    //          https://ethereum.org/developers/docs/standards/tokens/erc-20/
+    //          https://ethereum.org/defi/
+    //          https://ethereum.org/developers/docs/blocks/
+    //          https://ethereum.org/developers/docs/consensus-mechanisms/pos/
+    //          https://ethereum.org/developers/docs/gas/
+    //          https://ethereum.org/roadmap/danksharding/
+    // Timings checked in December 2026. Check them again after big upgrades.
+    id: "ethereum",
+    scenes: [
+      {
+        term: "A shared computer",
+        caption: "Bitcoin is mostly for payments. Ethereum is a shared computer that anyone can build apps on.",
+      },
+      {
+        term: "Ethereum Virtual Machine (EVM)",
+        caption: "Every node runs the same program and must get the same result. A wrong answer is ignored.",
+      },
+      {
+        term: "Token standard (ERC-20)",
+        caption: "Many tokens on Ethereum follow the same rules, so any wallet or app can work with them.",
+      },
+      {
+        term: "Decentralized finance (DeFi)",
+        caption: "Apps let people trade, lend and borrow without a bank. One app can plug into another.",
+      },
+      {
+        term: "Slots",
+        caption: "Every 12 seconds, a validator is picked at random to add the next block.",
+      },
+      {
+        term: "Finality",
+        caption: "After about 15 minutes, a block is final. Undoing it would cost attackers a huge amount of ETH.",
+      },
+      {
+        term: "Burned fees",
+        caption: "Part of every fee is destroyed, or “burned”. The tip goes to the validator.",
+      },
+      {
+        term: "Rollups and blobs",
+        caption: "Layer 2 networks bundle many payments and save them on Ethereum, in cheap space called blobs.",
+      },
+    ],
+    note: "Names and amounts are examples.",
+    lessons: ["smart-contracts", "gas-fees", "layer-1-and-layer-2"],
+  },
+  {
     // Sources: https://docs.chain.link/architecture-overview/architecture-decentralized-model
     //          https://chain.link/education-hub/oracle-problem
     //          https://docs.chain.link/architecture-overview/off-chain-reporting
