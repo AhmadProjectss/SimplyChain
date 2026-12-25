@@ -1860,22 +1860,6 @@ a.lesson-card:hover {
   margin-left: auto;
   color: var(--accent);
 }
-.lesson-soon-title {
-  margin-top: 36px;
-}
-.lesson-soon {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-}
-.lesson-soon li {
-  padding: 7px 14px;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-pill);
-  font-size: 14px;
-  color: var(--nav);
-}
 .lesson-head {
   margin-bottom: 24px;
 }
@@ -1889,6 +1873,32 @@ a.lesson-card:hover {
   max-width: 680px;
   font-size: 19px;
   line-height: 1.5;
+}
+/* The title, scene and explanation fit on one screen: the scene shrinks when the window is short. */
+.lesson-view {
+  margin-bottom: 40px;
+}
+.lesson-view .lesson-head {
+  margin-bottom: 16px;
+}
+.lesson-view .lesson-head p {
+  margin-top: 4px;
+  max-width: none;
+  font-size: 17px;
+}
+.lesson-view .visual {
+  margin-bottom: 0;
+}
+.lesson-view .visual-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lesson-view .visual-stage {
+  width: min(100%, max(320px, (100svh - 276px) * 1.6));
+  margin-inline: auto;
 }
 .lesson-end {
   padding-top: 24px;
