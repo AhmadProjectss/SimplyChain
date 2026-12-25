@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { LessonView } from "@/components/LessonView";
+import { ScrollIntoView } from "@/components/ScrollIntoView";
 import { SiteHeader } from "@/components/SiteHeader";
 import { VisualExplainer } from "@/components/VisualExplainer";
 import { LESSONS, lessonBySlug } from "@/lib/learn/lessons";
@@ -39,13 +39,13 @@ function LessonBody({ slug }: { slug: string }) {
 
   return (
     <>
-      <LessonView key={slug}>
+      <ScrollIntoView key={slug} className="lesson-view">
         <div className="lesson-head">
           <h1>{lesson.title}</h1>
           <p>{lesson.summary}</p>
         </div>
         <VisualExplainer explainer={{ id: lesson.slug, scenes: lesson.scenes, note: "Names and numbers are examples." }} title="See how it works" />
-      </LessonView>
+      </ScrollIntoView>
       <section className="lesson-end">
         <h2>In short</h2>
         <ul>

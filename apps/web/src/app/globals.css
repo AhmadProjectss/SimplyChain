@@ -1710,7 +1710,11 @@ a.list-item:hover b {
   letter-spacing: -0.3px;
   margin-bottom: 14px;
 }
+/* The scene shrinks when the window is short, so its title and explanation fit on the same screen. */
 .visual-stage {
+  --around: 236px; /* the height of everything around the scene */
+  width: min(100%, max(320px, (100svh - var(--around)) * 1.6));
+  margin-inline: auto;
   aspect-ratio: 8 / 5;
   border-radius: 20px;
   overflow: hidden;
@@ -1874,7 +1878,6 @@ a.lesson-card:hover {
   font-size: 19px;
   line-height: 1.5;
 }
-/* The title, scene and explanation fit on one screen: the scene shrinks when the window is short. */
 .lesson-view {
   margin-bottom: 40px;
 }
@@ -1897,8 +1900,7 @@ a.lesson-card:hover {
   clip-path: inset(50%);
 }
 .lesson-view .visual-stage {
-  width: min(100%, max(320px, (100svh - 276px) * 1.6));
-  margin-inline: auto;
+  --around: 276px;
 }
 .lesson-end {
   padding-top: 24px;
