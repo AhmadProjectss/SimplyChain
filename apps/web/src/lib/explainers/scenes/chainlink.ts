@@ -1,5 +1,6 @@
-import { arc, ease, lerp, pop, type Point } from "../time";
+import { ease, lerp, pop, type Point } from "../time";
 import { mixColor, type Screen, type World } from "../world";
+import { filling, spot, staker } from "./props";
 import {
   CABLE,
   CABLE_GREEN,
@@ -319,35 +320,16 @@ function crossChain(w: World, t: number) {
 /* ---------- Scene 8: staking ---------- */
 
 function staking(w: World, t: number) {
-  const places = [w.ground(120, 262), w.ground(320, 212), w.ground(520, 262)];
   const FAILS = 1;
-  places.forEach(([x, y], i) => {
+  [[120, 262], [320, 212], [520, 262]].forEach(([x, y], i) => {
     const failed = i === FAILS && t > 3;
-    const z = bob(t, i * 1.6);
-    const lost = i === FAILS ? ease(t, 3.7, 4.9) : 0;
-    const added = Math.min(5, Math.max(0, Math.floor((t - 0.8 - i * 0.15) / 0.22)));
-    const [sx, sy] = [x + 1.1, y - 1]; // the safe
-    const a = 1.15;
-
-    w.lift(z, () => {
-      w.island(x, y, 5, failed ? "#ffdedb" : "#c9f2e6", "#a99ce6");
-      w.monitor(x - 1, y + 1.1, failed ? RED : TEAL, operatorScreen(t, failed ? "Offline" : t > 2.4 ? "✓" : null, failed), { scale: 1.2 });
-      w.add(sx + sy - 1.2, (c) => {
-        w.glassWall(c, [sx - a, sy - a], [sx + a, sy - a], 2.2, PURPLE, 0.1);
-        w.glassWall(c, [sx - a, sy - a], [sx - a, sy + a], 2.2, PURPLE, 0.1);
-      });
-      w.coins(sx, sy, lost > 0 ? 3 : added);
-      w.add(sx + sy + 1.2, (c) => {
-        w.glassWall(c, [sx - a, sy + a], [sx + a, sy + a], 2.2, PURPLE, 0.14);
-        w.glassWall(c, [sx + a, sy - a], [sx + a, sy + a], 2.2, PURPLE, 0.08);
-      });
-      if (lost > 0 && lost < 1) {
-        const [cx, cy, cz] = arc([sx, sy, 1.2], [sx + 3.4, sy + 1.4, -7], lost, 4);
-        w.lift(cz, () => w.coins(cx, cy, 2));
-      }
+    const above = staker(w, spot(w, t, x, y, i * 1.6), operatorScreen(t, failed ? "Offline" : t > 2.4 ? "✓" : null, failed), {
+      count: filling(t, 0.8 + i * 0.15),
+      failed,
+      lost: i === FAILS ? ease(t, 3.7, 4.9) : 0,
     });
-    if (failed) w.bubble([sx, sy, 3 + z], "− LINK", RED, "#ffffff", 0.95 * pop(t, 3.8));
-    else w.bubble([sx, sy, 3 + z], "LINK locked", PURPLE, "#ffffff", 0.8 * pop(t, 2.1 + i * 0.15), i === FAILS ? 1 - ease(t, 2.8, 3) : 1);
+    if (failed) w.bubble(above, "− LINK", RED, "#ffffff", 0.95 * pop(t, 3.8));
+    else w.bubble(above, "LINK locked", PURPLE, "#ffffff", 0.8 * pop(t, 2.1 + i * 0.15), i === FAILS ? 1 - ease(t, 2.8, 3) : 1);
   });
   w.label("Node operators", 320, 96, TEAL_DARK);
 }

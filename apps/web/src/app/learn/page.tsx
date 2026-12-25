@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
-import { LESSONS, UPCOMING_LESSONS } from "@/lib/learn/lessons";
+import { LESSONS } from "@/lib/learn/lessons";
 
 export const metadata: Metadata = {
   title: "Learn the basics",
@@ -35,12 +35,6 @@ export default function LearnPage() {
             </li>
           ))}
         </ol>
-        <h2 className="col-title lesson-soon-title">Coming next</h2>
-        <ul className="lesson-soon">
-          {UPCOMING_LESSONS.map((title) => (
-            <li key={title}>{title}</li>
-          ))}
-        </ul>
       </main>
     </>
   );

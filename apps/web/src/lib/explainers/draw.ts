@@ -7,6 +7,13 @@ export type DrawFrame = (c: Ctx, t: number, font: string) => void;
 const DRAWINGS: Record<string, () => Promise<DrawFrame>> = {
   chainlink: () => import("./scenes/chainlink").then((m) => m.drawChainlink),
   "what-is-a-blockchain": () => import("./scenes/blockchain").then((m) => m.drawBlockchain),
+  "blocks-and-transactions": () => import("./scenes/transactions").then((m) => m.drawTransactions),
+  "nodes-and-validators": () => import("./scenes/validators").then((m) => m.drawValidators),
+  "wallets-and-keys": () => import("./scenes/wallets").then((m) => m.drawWallets),
+  "coins-and-tokens": () => import("./scenes/tokens").then((m) => m.drawTokens),
+  "smart-contracts": () => import("./scenes/contracts").then((m) => m.drawContracts),
+  "gas-fees": () => import("./scenes/gas").then((m) => m.drawGas),
+  "layer-1-and-layer-2": () => import("./scenes/layers").then((m) => m.drawLayers),
 };
 
 export const loadDrawing = (id: string): Promise<DrawFrame> | undefined => DRAWINGS[id]?.();
