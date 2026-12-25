@@ -73,7 +73,7 @@ async function ProjectBody({ slug }: { slug: string }) {
   const name = m?.name ?? project?.name ?? reviewed!.name;
   const ticker = m?.symbol ?? project?.ticker ?? reviewed!.ticker;
 
-  return (
+  const intro = (
     <>
       <div className="page-head">
         <CoinLogo src={m?.image} ticker={ticker} size={48} />
@@ -97,24 +97,30 @@ async function ProjectBody({ slug }: { slug: string }) {
           {project.summarySource === "coingecko" && <p className="summary-source">Description from CoinGecko.</p>}
         </section>
       )}
+    </>
+  );
 
-      {explainer && (
-        <>
-          <ScrollIntoView key={slug}>
-            <VisualExplainer explainer={explainer} title={`How ${name} works`} />
-          </ScrollIntoView>
-          {lessons.length > 0 && (
-            <p className="learn-hint">
-              New to crypto? Start with{" "}
-              {lessons.map((l, i) => (
-                <span key={l.slug}>
-                  {i > 0 && " · "}
-                  <Link href={`/learn/${l.slug}`}>{l.title}</Link>
-                </span>
-              ))}
-            </p>
-          )}
-        </>
+  return (
+    <>
+      {explainer ? (
+        <ScrollIntoView key={slug} className="project-intro">
+          {intro}
+          <VisualExplainer explainer={explainer} title={`How ${name} works`} />
+        </ScrollIntoView>
+      ) : (
+        intro
+      )}
+
+      {lessons.length > 0 && (
+        <p className="learn-hint">
+          New to crypto? Start with{" "}
+          {lessons.map((l, i) => (
+            <span key={l.slug}>
+              {i > 0 && " · "}
+              <Link href={`/learn/${l.slug}`}>{l.title}</Link>
+            </span>
+          ))}
+        </p>
       )}
 
       {m ? (
