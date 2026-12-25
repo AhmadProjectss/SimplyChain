@@ -10,6 +10,7 @@ export function SiteHeader() {
       </Link>
       <SearchBox compact />
       <nav className="site-nav" aria-label="Main">
+        <Link href="/learn">Learn</Link>
         <Link href="/projects">Projects</Link>
         <Link href="/compare">Compare</Link>
         <Link href="/events">

@@ -1796,3 +1796,134 @@ a.list-item:hover b {
     min-width: 24px;
   }
 }
+
+/* ---------- Learn ---------- */
+.learn-hint {
+  margin: -24px 0 36px;
+  font-size: 14px;
+  color: var(--text-2);
+  text-align: center;
+}
+.learn-hint a,
+.lesson-end a {
+  color: var(--accent);
+  font-weight: 500;
+}
+.learn-hint a:hover,
+.lesson-end a:hover {
+  text-decoration: underline;
+}
+.lesson-list {
+  list-style: none;
+}
+.lesson-list li {
+  margin-bottom: 12px;
+}
+.lesson-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--surface);
+}
+a.lesson-card {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+a.lesson-card:hover {
+  border-color: var(--accent);
+}
+.lesson-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.lesson-card h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.lesson-card p {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.lesson-go {
+  margin-left: auto;
+  color: var(--accent);
+}
+.lesson-soon-title {
+  margin-top: 36px;
+}
+.lesson-soon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+.lesson-soon li {
+  padding: 7px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  color: var(--nav);
+}
+.lesson-head {
+  margin-bottom: 24px;
+}
+.lesson-head h1 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.lesson-head p {
+  margin-top: 8px;
+  max-width: 680px;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.lesson-end {
+  padding-top: 24px;
+  border-top: 1px solid var(--border-soft);
+}
+.lesson-end h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.lesson-end ul {
+  margin: 0 0 28px 20px;
+}
+.lesson-end li {
+  margin-bottom: 6px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.lesson-sources {
+  margin-top: 28px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.lesson-sources a {
+  font-weight: 400;
+}
+@media (max-width: 639px) {
+  .lesson-head h1 {
+    font-size: 26px;
+  }
+  .lesson-head p {
+    font-size: 17px;
+  }
+  .lesson-card {
+    gap: 14px;
+    padding: 16px;
+  }
+}

@@ -18,8 +18,8 @@ const watchReducedMotion = (onChange: () => void) => {
 const lastFrame = (scene: number) => (scene + 1) * SCENE_SECONDS - 0.02;
 const sceneAt = (time: number) => Math.floor(time / SCENE_SECONDS);
 
-/** Looping scenes that show what a project does. Visitors can go back, forward or pause. */
-export function VisualExplainer({ explainer, name }: { explainer: Explainer; name: string }) {
+/** Looping scenes that explain a project or an idea. Visitors can go back, forward or pause. */
+export function VisualExplainer({ explainer, title }: { explainer: Explainer; title: string }) {
   const { id, scenes, note } = explainer;
   const total = scenes.length * SCENE_SECONDS;
 
@@ -130,7 +130,7 @@ export function VisualExplainer({ explainer, name }: { explainer: Explainer; nam
   return (
     <section className="visual" aria-labelledby="visual-title">
       <h2 id="visual-title" className="visual-title">
-        How {name} works
+        {title}
       </h2>
       <div className="visual-stage">
         <canvas ref={canvasRef} aria-hidden="true" />

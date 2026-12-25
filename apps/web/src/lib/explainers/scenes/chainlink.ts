@@ -1,30 +1,28 @@
-import { SCENE_SECONDS } from "..";
-import type { DrawFrame } from "../draw";
 import { arc, ease, lerp, pop, type Point } from "../time";
-import { HEIGHT, World, mixColor, type Screen } from "../world";
+import { mixColor, type Screen, type World } from "../world";
+import {
+  CABLE,
+  CABLE_GREEN,
+  GREEN,
+  PURPLE,
+  PURPLE_DARK,
+  RED,
+  TEAL,
+  TEAL_DARK,
+  YELLOW,
+  YELLOW_TEXT,
+  bob,
+  fill,
+  playParts,
+} from "./shared";
 
 const EACH = [0, 1, 2];
 const CURVE = 1.5; // how high cables arch
 
-const PURPLE = "#6c5ce7";
-const PURPLE_DARK = "#4a3f9e";
-const TEAL = "#38bfa7";
-const TEAL_DARK = "#1c8572";
-const RED = "#e5484d";
-const GREEN = "#1f9d74";
 const BLUE = "#4f6fe0";
 const BLUE_DARK = "#2b3f96";
-const YELLOW = "#ffd45e";
-const YELLOW_TEXT = "#4a3500";
-const CABLE = "#a99cf5";
-const CABLE_GREEN = "#5cc9a2";
-
-/** A gentle float, so nothing in the sky stands still. */
-const bob = (t: number, phase: number, size = 0.17) => Math.sin((t * Math.PI) / 3 + phase) * size;
 
 /* ---------- Pieces used in several scenes ---------- */
-
-const fill = (s: Screen, color: string) => s.rect(0.06, 0.08, 0.94, 0.92, color);
 
 const websiteScreen = (t: number, i: number, bar: string) => (s: Screen) => {
   fill(s, "#ffffff");
@@ -355,31 +353,10 @@ function staking(w: World, t: number) {
 }
 
 /** What Chainlink does, in eight scenes. The words that go with them are in ../index.ts. */
-export const drawChainlink: DrawFrame = (c, t, font) => {
-  const w = new World(15.4, "#2f2470", font);
-  w.clouds(t, 48, [
-    { x: 420, y: 58, scale: 1.15, alpha: 0.55 },
-    { x: 120, y: 372, scale: 1.2, alpha: 0.75 },
-    { x: 700, y: 150, scale: 0.8, alpha: 0.55 },
-    { x: 330, y: 300, scale: 0.95, alpha: 0.6 },
-  ]);
-
-  // Each part slides up into view while the one before it drops away.
-  const parts = [
-    { draw: priceFeed, start: 0, scenes: 4 },
-    { draw: reserve, start: 4, scenes: 1 },
-    { draw: randomNumber, start: 5, scenes: 1 },
-    { draw: crossChain, start: 6, scenes: 1 },
-    { draw: staking, start: 7, scenes: 1 },
-  ];
-  for (const { draw, start, scenes } of parts) {
-    const local = t - start * SCENE_SECONDS;
-    const length = scenes * SCENE_SECONDS;
-    if (local < 0 || local > length + 0.6) continue;
-    const enter = start === 0 ? 0 : HEIGHT * 1.1 * (1 - ease(local, 0, 0.8));
-    const leave = HEIGHT * 1.1 * ease(local, length, length + 0.6);
-    w.slide(enter + leave, () => draw(w, Math.min(local, length - 0.02)));
-  }
-
-  w.render(c, "#e9e6ff");
-};
+export const drawChainlink = playParts([
+  { draw: priceFeed, scenes: 4 },
+  { draw: reserve, scenes: 1 },
+  { draw: randomNumber, scenes: 1 },
+  { draw: crossChain, scenes: 1 },
+  { draw: staking, scenes: 1 },
+]);

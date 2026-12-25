@@ -95,7 +95,14 @@ async function ProjectBody({ slug }: { slug: string }) {
         </section>
       )}
 
-      {explainer && <VisualExplainer explainer={explainer} name={name} />}
+      {explainer && (
+        <>
+          <VisualExplainer explainer={explainer} title={`How ${name} works`} />
+          <p className="learn-hint">
+            New to crypto? Start with <Link href="/learn/what-is-a-blockchain">What is a blockchain?</Link>
+          </p>
+        </>
+      )}
 
       {m ? (
         <MarketStats m={m} />
