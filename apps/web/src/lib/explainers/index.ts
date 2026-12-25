@@ -3,7 +3,7 @@
  * A project only gets one after its story was checked against official sources; the others show nothing.
  */
 export type Explainer = {
-  id: string; // the project's CoinGecko id; also picks the drawing in draw.ts
+  id: string; // picks the drawing in draw.ts; for projects, this is the CoinGecko id
   scenes: { term: string; caption: string }[]; // the word to learn, and one or two short sentences
   note?: string;
 };
