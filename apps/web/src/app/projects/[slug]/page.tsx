@@ -6,10 +6,12 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CoinLogo } from "@/components/CoinLogo";
 import { MarketStats } from "@/components/MarketStats";
 import { CategoryCard, NotScoredCard, ScoreRow } from "@/components/Score";
+import { VisualExplainer } from "@/components/VisualExplainer";
 import { ProjectUpdates, ProjectUpdatesSkeleton } from "@/components/ProjectUpdates";
 import { ProjectPartnerships, ProjectPartnershipsSkeleton } from "@/components/ProjectPartnerships";
 import { getMarkets } from "@/lib/market/coingecko";
 import { loadScorecard } from "@/lib/scoring/load";
+import { explainerFor } from "@/lib/explainers";
 import { getProject, isCovered, COVERAGE_SIZE } from "@/lib/coins";
 import {
   POPULAR_COMPARISONS,
@@ -64,6 +66,7 @@ async function ProjectBody({ slug }: { slug: string }) {
   // If the coverage list is unavailable right now, keep showing projects we reviewed by hand.
   const inScope = covered ?? !!reviewed;
   const project = inScope ? await getProject(id) : null;
+  const explainer = explainerFor(id);
   const name = m?.name ?? project?.name ?? reviewed!.name;
   const ticker = m?.symbol ?? project?.ticker ?? reviewed!.ticker;
 
@@ -91,6 +94,8 @@ async function ProjectBody({ slug }: { slug: string }) {
           {project.summarySource === "coingecko" && <p className="summary-source">Description from CoinGecko.</p>}
         </section>
       )}
+
+      {explainer && <VisualExplainer explainer={explainer} name={name} />}
 
       {m ? (
         <MarketStats m={m} />
