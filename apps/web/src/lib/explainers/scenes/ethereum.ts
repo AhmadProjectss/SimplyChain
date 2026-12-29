@@ -1,6 +1,6 @@
 import { arc, ease, pop, type Point } from "../time";
 import type { World } from "../world";
-import { BLUE, at, blockBox, card, chainIsland, chainRow, code, computer, icon, lesson, link, network, person, phone, balance, record, say, send, spot, tag, token, words, working, type Spot } from "./props";
+import { BLUE, at, feeSplit, blockBox, card, chainIsland, chainRow, code, computer, icon, lesson, link, network, person, phone, balance, record, say, send, spot, tag, token, words, working, type Spot } from "./props";
 import { GREEN, PURPLE, PURPLE_DARK, RED, TEAL, TEAL_DARK } from "./shared";
 
 const INK = "#3f55a8";
@@ -122,45 +122,7 @@ function finality(w: World, t: number) {
   say(w, attacker, t, 4.5, "− ETH", "bad", { scale: 1 });
 }
 
-/** A small fire. `size` 0–1. */
-function fire(w: World, p: Point, size: number, t: number) {
-  if (size <= 0) return;
-  w.addTop((c) => {
-    c.translate(...w.project(p));
-    for (const [color, scale, phase] of [["#ff7a45", 1, 0], ["#ffb13d", 0.68, 1], ["#ffe07a", 0.38, 2]] as const) {
-      const s = size * scale;
-      const lean = Math.sin(t * 7 + phase) * 5;
-      c.fillStyle = color;
-      c.beginPath();
-      c.moveTo(lean * s, -62 * s);
-      c.bezierCurveTo(8 * s, -40 * s, 30 * s, -30 * s, 24 * s, -8 * s);
-      c.bezierCurveTo(18 * s, 8 * s, -18 * s, 8 * s, -24 * s, -8 * s);
-      c.bezierCurveTo(-30 * s, -30 * s, -10 * s, -36 * s, lean * s, -62 * s);
-      c.fill();
-    }
-  });
-}
-
-function burnedFees(w: World, t: number) {
-  const ana = spot(w, t, 104, 250);
-  const chain = spot(w, t, 312, 226, 1);
-  const validator = spot(w, t, 534, 122, 2);
-  const burn = spot(w, t, 534, 330, 3);
-  link(w, ana, chain, t);
-  link(w, chain, validator, t);
-  link(w, chain, burn, t, { h: 0.6 });
-  person(w, ana, 0, "Ana");
-  chainIsland(w, chain, "Ethereum");
-  computer(w, validator, TEAL, record(4, TEAL), { top: "#c9f2e6" });
-  tag(w, validator, "Validator", TEAL_DARK);
-  w.lift(burn.z, () => w.island(...burn.g, 3.6, "#ffe3d3", "#b9aef0"));
-  fire(w, at(burn, 0.1), 0.62 + 0.38 * ease(t, 3.4, 3.8) * (1 - ease(t, 4.6, 5.4)), t);
-  send(w, ana, chain, t, 0.5, 1.8, "Fee: 10", "gold");
-  send(w, chain, burn, t, 2.1, 3.5, "Base fee: 8", "ask", { h: 0.6 });
-  send(w, chain, validator, t, 2.3, 3.7, "Tip: 2", "teal");
-  say(w, validator, t, 3.7, "+ 2", "good");
-  w.bubble(at(burn, 4), "Gone for good", RED, "#ffffff", 0.85 * pop(t, 3.7, 0.4));
-}
+const burnedFees = (w: World, t: number) => feeSplit(w, t, { chain: "Ethereum", fee: "Fee: 10", burned: "Base fee: 8", paid: "Tip: 2", earned: "+ 2" });
 
 function blobs(w: World, t: number) {
   const chain = spot(w, t, 420, 262, 1);

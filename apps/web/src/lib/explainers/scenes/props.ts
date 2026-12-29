@@ -347,3 +347,94 @@ export function chainRow(w: World, t: number, o: Row): Point[] {
   return places.map((p, i): Point => [...p, o.size + 0.3 + z[i]]);
 }
 
+/* ---------- Pieces the project explainers share ---------- */
+
+/** A white card with a bar that is `v` (0–1) full. `mark` draws a line at the level needed. */
+export function meter(w: World, x: number, y: number, width: number, title: string, v: number, o: { mark?: number; color?: string } = {}) {
+  card(w, x, y, width + 50, title, [{ text: "" }]);
+  w.addTop((c) => {
+    c.fillStyle = "#e3def9";
+    c.beginPath();
+    c.roundRect(x - width / 2, y + 4, width, 12, 6);
+    c.fill();
+    c.fillStyle = o.color ?? TEAL;
+    c.beginPath();
+    c.roundRect(x - width / 2, y + 4, Math.max(12, width * v), 12, 6);
+    c.fill();
+    if (o.mark == null) return;
+    c.fillStyle = PURPLE_DARK;
+    c.fillRect(x - width / 2 + width * o.mark, y, 2.5, 20);
+  });
+}
+
+/** A glass pool of coins, shared by many people. `full` is 0–1. */
+export function pool(w: World, s: Spot, full: number, name?: string) {
+  const [x, y] = s.g;
+  w.lift(s.z, () => {
+    w.island(x, y, 6, "#d9d2ff", "#9d8fe6", x + y - 6);
+    glassBox(w, x, y, 4.6, 2.6, () => {
+      for (const [dx, dy] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]]) {
+        const count = Math.round(full * 5);
+        if (count > 0) w.coins(x + dx, y + dy, count);
+      }
+    });
+  });
+  if (name) tag(w, s, name, PURPLE_DARK, 108);
+}
+
+/** A small fire. `size` 0–1. */
+export function fire(w: World, p: Point, size: number, t: number) {
+  if (size <= 0) return;
+  w.addTop((c) => {
+    c.translate(...w.project(p));
+    for (const [color, scale, phase] of [["#ff7a45", 1, 0], ["#ffb13d", 0.68, 1], ["#ffe07a", 0.38, 2]] as const) {
+      const s = size * scale;
+      const lean = Math.sin(t * 7 + phase) * 5;
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(lean * s, -62 * s);
+      c.bezierCurveTo(8 * s, -40 * s, 30 * s, -30 * s, 24 * s, -8 * s);
+      c.bezierCurveTo(18 * s, 8 * s, -18 * s, 8 * s, -24 * s, -8 * s);
+      c.bezierCurveTo(-30 * s, -30 * s, -10 * s, -36 * s, lean * s, -62 * s);
+      c.fill();
+    }
+  });
+}
+
+/** A fee that is partly burned. The rest goes to the validator. */
+export function feeSplit(w: World, t: number, o: { chain: string; color?: string; fee: string; burned: string; paid: string; earned: string }) {
+  const ana = spot(w, t, 104, 250);
+  const chain = spot(w, t, 312, 226, 1);
+  const validator = spot(w, t, 534, 122, 2);
+  const burn = spot(w, t, 534, 330, 3);
+  link(w, ana, chain, t);
+  link(w, chain, validator, t);
+  link(w, chain, burn, t, { h: 0.6 });
+  person(w, ana, 0, "Ana");
+  chainIsland(w, chain, o.chain, { color: o.color });
+  computer(w, validator, TEAL, record(4, TEAL), { top: "#c9f2e6" });
+  tag(w, validator, "Validator", "#1c8572");
+  w.lift(burn.z, () => w.island(...burn.g, 3.6, "#ffe3d3", "#b9aef0"));
+  fire(w, at(burn, 0.1), 0.62 + 0.38 * ease(t, 3.4, 3.8) * (1 - ease(t, 4.6, 5.4)), t);
+  send(w, ana, chain, t, 0.5, 1.8, o.fee, "gold");
+  send(w, chain, burn, t, 2.1, 3.5, o.burned, "ask", { h: 0.6 });
+  send(w, chain, validator, t, 2.3, 3.7, o.paid, "teal");
+  say(w, validator, t, 3.7, o.earned, "good");
+  w.bubble(at(burn, 4), "Gone for good", RED, "#ffffff", 0.85 * pop(t, 3.7, 0.4));
+}
+
+/** Three voters on the left and a computer on the right that changes when the vote passes. */
+export function ballot(w: World, t: number, o: { voter: (s: Spot, i: number) => void; question: string; before: string; after: string; name: string }) {
+  const voters = [spot(w, t, 100, 128), spot(w, t, 240, 224, 1), spot(w, t, 100, 312, 2)];
+  const target = spot(w, t, 498, 252, 3);
+  const passed = t > 3.6;
+  voters.forEach((s) => link(w, s, target, t));
+  voters.forEach((s, i) => {
+    o.voter(s, i);
+    send(w, s, target, t, 0.9 + i * 0.5, 2.3 + i * 0.5, i === 1 ? "No" : "Yes", i === 1 ? "ask" : "good");
+  });
+  computer(w, target, passed ? GREEN : BLUE, words(passed ? o.after : o.before, passed ? GREEN : PURPLE_DARK, "#ffffff", 20), { scale: 2, island: 4.8 });
+  tag(w, target, o.name, undefined, 100);
+  meter(w, 470, 62, 190, o.question, 0.75 * ease(t, 2.2, 3.5), { mark: 0.5, color: passed ? GREEN : TEAL });
+  say(w, target, t, 3.8, "Passed ✓", "good", { h: 6 });
+}

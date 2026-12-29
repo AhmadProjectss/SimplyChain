@@ -7,6 +7,11 @@ export type DrawFrame = (c: Ctx, t: number, font: string) => void;
 const DRAWINGS: Record<string, () => Promise<DrawFrame>> = {
   bitcoin: () => import("./scenes/bitcoin").then((m) => m.drawBitcoin),
   ethereum: () => import("./scenes/ethereum").then((m) => m.drawEthereum),
+  solana: () => import("./scenes/solana").then((m) => m.drawSolana),
+  aave: () => import("./scenes/aave").then((m) => m.drawAave),
+  "internet-computer": () => import("./scenes/icp").then((m) => m.drawIcp),
+  "hedera-hashgraph": () => import("./scenes/hedera").then((m) => m.drawHedera),
+  ripple: () => import("./scenes/xrp").then((m) => m.drawXrp),
   chainlink: () => import("./scenes/chainlink").then((m) => m.drawChainlink),
   "what-is-a-blockchain": () => import("./scenes/blockchain").then((m) => m.drawBlockchain),
   "blocks-and-transactions": () => import("./scenes/transactions").then((m) => m.drawTransactions),
