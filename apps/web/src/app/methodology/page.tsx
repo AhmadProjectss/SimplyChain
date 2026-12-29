@@ -15,7 +15,6 @@ const CATEGORIES: [string, string, string][] = [
   ["Revenue", "Does usage produce fees or revenue?", "Fees users pay, what the protocol keeps, and whether that covers the new tokens it creates."],
   ["Tokenomics", "Is the token design healthy, and is the token needed?", "How fast supply grows, how much isn’t circulating yet, and what the token is for."],
   ["Development", "Is it being actively built?", "People committing code each week, code changes, releases and contributors on GitHub."],
-  ["Decentralization", "Who controls the network?", "Independent node operators, voting power and who can join. Not collected yet."],
 ];
 
 const BANDS: [string, string, string][] = [
@@ -74,7 +73,7 @@ export default function MethodologyPage() {
 
         <section id="scorecard" aria-labelledby="scorecard-title">
           <h2 id="scorecard-title">The scorecard</h2>
-          <p>Each project gets five scores from 0 to 10, built from measured data, each with a plain-language summary.</p>
+          <p>Each project gets four scores from 0 to 10, built from measured data, each with a plain-language summary.</p>
           <table className="compare-table method-table">
             <thead>
               <tr>
