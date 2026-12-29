@@ -1,6 +1,6 @@
 # 03 — Fundamental Evaluation System (Scorecard)
 
-Each project is scored across six categories. Every score is backed by **evidence** and a **simple explanation**.
+Each project is scored across four categories. Every score is backed by **evidence** and a **simple explanation**.
 
 ## Categories
 
@@ -10,9 +10,10 @@ Each project is scored across six categories. Every score is backed by **evidenc
 | Financial performance | Fees, revenue and profitability |
 | Tokenomics | Supply, inflation and token utility |
 | Development | Developer activity and innovation |
-| Decentralization | Network distribution and governance |
 
 > **Change (December 2026):** Institutional adoption is no longer a score. Next to Adoption it read as a duplicate, and a fair score needs a hand review of every claim. The site now shows a **Partnerships list** instead: deals with governments, financial institutions and large companies, found in each project's official blog by the weekly job (Claude reads the posts). Each entry gives the status (announced, live or in use), quotes the words it comes from, which are checked against the post, and links to it. The list is kept from week to week, in the `partnerships` table and in `data/weekly.json`. Section 5 below is the original design, kept for reference.
+
+> **Change (December 2026):** Decentralization is no longer a score. The data it needs (independent operators, how voting power is spread) is hard to collect in the same way for every project from free sources, so it always read "No data yet". Section 6 below is the original design, kept for reference. Parts of this page written before these two changes still say "six categories".
 
 ## Each score contains
 
@@ -278,7 +279,7 @@ A first version runs on the project pages (`/projects/[slug]`). The code is in `
 - **Coverage:** the 70 largest coins by market cap, stablecoins excluded, refreshed with the market data. Each coin's sources are looked up automatically (`apps/web/src/lib/coins/`). Hand-reviewed text in `lib/projects.ts` is optional and takes precedence. "What the token is for" is only scored for hand-reviewed projects; otherwise it counts as missing data.
 
 - **Scored now:** Revenue (DeFiLlama fees and revenue, compared with token issuance from CoinGecko), Tokenomics (supply growth, supply not yet circulating, token utility), and Development (GitHub: weekly active developers, commits, releases, contributors).
-- **Not scored yet:** Adoption (no free source for users and transactions per chain yet; TVL is shown for context), Institutional adoption (needs hand-checked evidence), and Decentralization (needs validator and stake data). Holder concentration in Tokenomics isn't collected yet either.
+- **Not scored yet:** Adoption (no free source for users and transactions per chain yet; TVL is shown for context). Holder concentration in Tokenomics isn't collected yet either.
 - **Fixed draft thresholds:** each peer group has fewer than 8 projects, so v0 uses fixed thresholds instead of percentiles. Pages show this as "Early · draft method".
 - The 50% coverage rule, the 0–10 bands and "no overall score" are applied as described above.
 

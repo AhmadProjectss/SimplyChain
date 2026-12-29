@@ -29,7 +29,7 @@ export type MetricResult = {
   note?: string;
 };
 
-export type CategoryKey = "adoption" | "financial" | "tokenomics" | "development" | "decentralization";
+export type CategoryKey = "adoption" | "financial" | "tokenomics" | "development";
 
 export type CategoryResult = {
   key: CategoryKey;
@@ -398,30 +398,10 @@ function devSummary(activity: RepoActivity | null): string {
   return `About ${Math.round(devs)} people commit code each week, making ${changes}.`;
 }
 
-function decentralization(): CategoryResult {
-  return {
-    key: "decentralization",
-    title: "Decentralization",
-    question: "Who controls the network?",
-    score: null,
-    band: null,
-    summary: "We haven't collected node and governance data yet.",
-    metrics: [],
-    missing:
-      "Needs the number of independent node operators, how voting power is spread, and whether anyone can run a node. Not collected yet.",
-  };
-}
-
 // ---------- scorecard ----------
 
 export function buildScorecard(inputs: ScoreInputs): Scorecard {
-  const categories = [
-    adoption(inputs),
-    financial(inputs),
-    tokenomics(inputs),
-    development(inputs),
-    decentralization(),
-  ];
+  const categories = [adoption(inputs), financial(inputs), tokenomics(inputs), development(inputs)];
   return { categories, profileLine: profileLine(categories), watchPoints: watchPoints(inputs) };
 }
 
