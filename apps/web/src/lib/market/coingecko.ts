@@ -1,4 +1,5 @@
 import { cacheLife } from "@/lib/cache";
+import { readSaved, writeSaved } from "@/lib/saved";
 import type { MarketSnapshot, SearchResult } from "./types";
 
 /**
@@ -7,7 +8,7 @@ import type { MarketSnapshot, SearchResult } from "./types";
  * - With COINGECKO_DEMO_API_KEY set: the free Demo plan (10,000 calls/month).
  * Both require attribution, shown in the site footer.
  *
- * Responses are cached server-side so visitors never hit CoinGecko directly.
+ * Responses are saved in the database (see lib/saved.ts) so a page view rarely has to wait for CoinGecko.
  * Failed requests THROW inside the cached functions, so a failure is never cached;
  * the exported wrappers turn it into `null` ("unavailable") for the UI.
  */
@@ -27,7 +28,8 @@ function nextSlot(): Promise<void> {
   return new Promise((r) => setTimeout(r, at - now));
 }
 
-export async function cgFetch<T>(path: string): Promise<T> {
+/** With `quick`, one short attempt and no waiting: for callers that have a saved copy to fall back on. */
+export async function cgFetch<T>(path: string, { quick = false } = {}): Promise<T> {
   const headers: HeadersInit = { accept: "application/json" };
   const key = process.env.COINGECKO_DEMO_API_KEY;
   if (key) headers["x-cg-demo-api-key"] = key;
@@ -37,16 +39,16 @@ export async function cgFetch<T>(path: string): Promise<T> {
 
   // Rate-limited (429): back off and retry twice (4s, 8s), then cool down for a minute.
   for (let attempt = 0; ; attempt++) {
-    await nextSlot();
+    if (!quick) await nextSlot();
     let res: Response;
     try {
-      res = await fetch(`${BASE}${path}`, { headers, signal: AbortSignal.timeout(15_000) });
+      res = await fetch(`${BASE}${path}`, { headers, signal: AbortSignal.timeout(quick ? 4_000 : 15_000) });
     } catch (err) {
       // Network blip or timeout: try once more, then give up (not cached).
-      if (attempt < 1) continue;
+      if (!quick && attempt < 1) continue;
       throw err;
     }
-    if (res.status === 429 && attempt < 2) {
+    if (res.status === 429 && !quick && attempt < 2) {
       await new Promise((r) => setTimeout(r, 4000 * 2 ** attempt));
       continue;
     }
@@ -92,22 +94,42 @@ function toSnapshot(m: CgMarket): MarketSnapshot {
   };
 }
 
+const PRICES_FRESH = 5 * 60_000;
+const PRICES_USABLE = 6 * 3_600_000; // older than this, "unavailable" is more honest than the last known price
+
 /**
- * The largest coins by market cap, with prices: ONE cached call refreshed every 5 minutes.
+ * The largest coins by market cap, with prices: ONE call, saved in the database and repeated only when the
+ * saved copy is over 5 minutes old. If CoinGecko doesn't answer, the last saved prices are used.
  * It serves the coverage list and almost every market-data request on the site.
  * 150 leaves room for the stablecoins and other excluded coins above rank 70.
  */
 export async function fetchTopMarkets(): Promise<MarketSnapshot[]> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
-  const data = await cgFetch<CgMarket[]>(`/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=150&page=1`);
-  return data.map(toSnapshot);
+  const saved = await readSaved<MarketSnapshot[]>("markets");
+  const age = saved ? Date.now() - saved.savedAt : Infinity;
+  if (saved && age < PRICES_FRESH) return saved.data;
+
+  const usable = age < PRICES_USABLE;
+  let markets: MarketSnapshot[];
+  try {
+    const path = "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=150&page=1";
+    markets = (await cgFetch<CgMarket[]>(path, { quick: usable })).map(toSnapshot);
+  } catch (err) {
+    if (!saved || !usable) throw err;
+    console.warn("[coingecko] using the last saved prices:", (err as Error).message);
+    return saved.data;
+  }
+  await writeSaved("markets", markets).catch((err: Error) => console.warn("[saved] prices not saved:", err.message));
+  return markets;
 }
 
-/** Ids of coins in a CoinGecko category (e.g. "stablecoins"), cached a day. */
+/** Ids of coins in a CoinGecko category (e.g. "stablecoins"), refreshed by the daily job. */
 export async function fetchCategoryIds(category: string): Promise<string[]> {
   "use cache";
   cacheLife({ stale: 3600, revalidate: 86_400, expire: 7 * 86_400 });
+  const saved = await readSaved<string[]>(`category:${category}`);
+  if (saved) return saved.data;
   const data = await cgFetch<CgMarket[]>(
     `/coins/markets?vs_currency=usd&category=${encodeURIComponent(category)}&order=market_cap_desc&per_page=250&page=1`,
   );
@@ -149,7 +171,7 @@ export type SupplyInfo = {
 };
 
 type CgChart = { prices: [number, number][]; market_caps: [number, number][] };
-type Growth = { growth1yPct: number; newSupply1y: number };
+export type Growth = { growth1yPct: number; newSupply1y: number };
 
 /** Yearly circulating-supply change, from a year of daily market cap ÷ price. Cached a day. */
 async function fetchSupplyGrowth(id: string): Promise<Growth | null> {
@@ -168,15 +190,19 @@ async function fetchSupplyGrowth(id: string): Promise<Growth | null> {
   return { growth1yPct: (now / then - 1) * 100, newSupply1y: now - then };
 }
 
-export async function getSupply(id: string): Promise<SupplyInfo | null> {
-  const [markets, growth] = await Promise.all([
-    getMarkets([id]),
-    fetchSupplyGrowth(id).catch((err: Error) => {
-      console.warn("[coingecko] supply history unavailable:", err.message);
-      return null;
-    }),
-  ]);
-  const m = markets?.[0];
+/** Yearly supply change, or `null` when it's unknown or the provider is unavailable. */
+export async function getSupplyGrowth(id: string): Promise<Growth | null> {
+  try {
+    return await fetchSupplyGrowth(id);
+  } catch (err) {
+    console.warn("[coingecko] supply history unavailable:", (err as Error).message);
+    return null;
+  }
+}
+
+/** Today's supply (it comes with the prices) together with its yearly change. */
+export async function getSupply(id: string, growth: Growth | null): Promise<SupplyInfo | null> {
+  const m = (await getMarkets([id]))?.[0];
   if (!m && !growth) return null;
   return {
     circulating: m?.circulatingSupply ?? null,

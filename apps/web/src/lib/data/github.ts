@@ -15,7 +15,9 @@ function headers(): HeadersInit {
 }
 
 async function ghFetch(path: string): Promise<Response> {
-  for (let attempt = 0; attempt < 3; attempt++) {
+  // The daily job has time to wait for GitHub's answer; a page view doesn't.
+  const attempts = process.env.SIMPLYCHAIN_JOB ? 10 : 3;
+  for (let attempt = 0; attempt < attempts; attempt++) {
     const res = await fetch(`${BASE}${path}`, { headers: headers(), signal: AbortSignal.timeout(15_000) });
     if (res.status === 202) {
       await new Promise((r) => setTimeout(r, 1500));
