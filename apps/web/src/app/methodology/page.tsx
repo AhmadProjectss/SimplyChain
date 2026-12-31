@@ -69,6 +69,10 @@ export default function MethodologyPage() {
             The {COVERAGE_SIZE} largest coins by market cap, refreshed with the market data. Stablecoins are left out:
             they track a currency, so there’s no project to research.
           </p>
+          <p>
+            Prices are at most a few minutes old. The data behind the scores is collected once a day, and each project
+            page shows its date.
+          </p>
         </section>
 
         <section id="scorecard" aria-labelledby="scorecard-title">

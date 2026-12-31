@@ -1,6 +1,6 @@
 # SimplyChain web app
 
-Next.js + React + TypeScript. Market data comes from CoinGecko's **free** API, cached on the server for 5 minutes.
+Next.js + React + TypeScript. Market data comes from CoinGecko's **free** API, saved for 5 minutes.
 
 ## Run it in VS Code
 
@@ -51,6 +51,25 @@ ANTHROPIC_API_KEY=your-key-here
 | `GITHUB_TOKEN` | Free, a GitHub token with no scopes | 5,000 GitHub requests an hour instead of 60. |
 | `ANTHROPIC_API_KEY` | Paid, from the Claude Console (console.anthropic.com) | Lets Claude pick and write the homepage's "This week" highlights. About $0.10 a run, once a week, plus once per production build. Without it, a keyword rule picks from blog posts only. |
 
+## Daily data job
+
+A project page needs data from CoinGecko, DeFiLlama, GitHub and Blockchair. Asking them during a visit took 7 to 20
+seconds on Vercel, where the server's memory cache is usually empty. So a job collects it ahead of time and saves it in
+PostgreSQL (table `saved_data`), and the page only reads it.
+
+| Data | Refreshed |
+|---|---|
+| Prices | By the site, when the saved copy is over 5 minutes old |
+| Supply history, fees, on-chain activity, GitHub activity | Every day, by the job |
+| Descriptions and links | Once a week, by the job |
+
+- **Automatic:** GitHub Actions runs it every day at 04:00 UTC (`.github/workflows/daily-data.yml`). It needs the
+  `DATABASE_URL` repository secret and uses `COINGECKO_DEMO_API_KEY`. No AI, nothing paid.
+- **When a source fails:** its last good value is kept for up to 14 days, and the page shows the date of its oldest data.
+  If more than 20% of the coins fail, the run fails and GitHub sends an email.
+- **Without a database:** pages ask the services directly, as before: slower, but everything still works.
+- **By hand:** `npm run daily-data` from `apps/web`. It writes to the database in `.env.local`.
+
 ## Weekly data job
 
 The homepage highlights and the Upcoming events page cover all 70 coins. Collecting that takes a few minutes,
@@ -74,6 +93,7 @@ site falls back to the file too.
 |---|---|
 | `weekly_runs` | One row per run: when, how long it took, how many coins, and the highlights, latest updates and events as JSONB. Old weeks are kept for history. |
 | `coins` | Every coin the job has covered, upserted each run (name, ticker, category, links), with first and last seen dates. |
+| `saved_data` | The latest prices and the data behind each project page, one JSONB row per item (`003_saved_data.sql`). |
 | `weekly_run_coins` | Which coins each run covered and their market-cap position that week, to compare coverage and ranks week to week. |
 
 Each run is saved in one transaction, so a failure never leaves half a week in the database.

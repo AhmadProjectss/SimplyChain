@@ -1,5 +1,6 @@
 import { cacheLife } from "@/lib/cache";
 import { cgFetch } from "@/lib/market/coingecko";
+import { readSavedItems } from "@/lib/saved";
 
 /**
  * Automatic profile for any covered coin, from free sources:
@@ -7,7 +8,7 @@ import { cgFetch } from "@/lib/market/coingecko";
  * - GitHub: the main repository when CoinGecko only names an organisation;
  * - the project's own website: its blog's RSS feed, if it has one;
  * - DeFiLlama: its chain and fees pages, accepted only when DeFiLlama names the same CoinGecko id.
- * Each lookup is cached for a week. A lookup that finds nothing returns null; one that fails throws
+ * The daily job saves the result in the database and looks it up again once a week. A lookup that finds nothing returns null; one that fails throws
  * (so the failure isn't cached) and the caller treats it as unknown.
  */
 export type AutoProfile = {
@@ -43,7 +44,21 @@ async function fetchCoin(id: string): Promise<CgCoin> {
   );
 }
 
+/** The saved profile, or a live lookup when there is none yet (a coin that just entered the list). */
 export async function getAutoProfile(id: string): Promise<AutoProfile | null> {
+  const saved = process.env.SIMPLYCHAIN_JOB ? null : await savedProfile(id).catch(soft(`${id} saved profile`));
+  return saved ?? collectAutoProfile(id);
+}
+
+async function savedProfile(id: string): Promise<AutoProfile | null> {
+  "use cache";
+  cacheLife({ stale: 3600, revalidate: 3600, expire: 86_400 });
+  const key = `profile:${id}`;
+  return (await readSavedItems<AutoProfile>([key])).get(key)?.data ?? null;
+}
+
+/** Looks the profile up in the sources above. */
+export async function collectAutoProfile(id: string): Promise<AutoProfile | null> {
   let coin: CgCoin;
   try {
     coin = await fetchCoin(id);

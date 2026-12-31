@@ -130,9 +130,20 @@ async function ProjectBody({ slug }: { slug: string }) {
       )}
 
       {project ? (
-        <Suspense fallback={<ScoresSkeleton />}>
-          <Scores project={project} />
-        </Suspense>
+        <>
+          <Suspense fallback={<div className="skeleton" style={{ height: 180, marginTop: 40 }} />}>
+            <Scores project={project} />
+          </Suspense>
+          {/* Its own section: it needs none of the score's data, so it must not wait for it. */}
+          <section className="partners-panel" id="partnerships" aria-labelledby="partnerships-title">
+            <Suspense fallback={<ProjectPartnershipsSkeleton name={project.name} />}>
+              <ProjectPartnerships project={project} />
+            </Suspense>
+          </section>
+          <Suspense fallback={<ScoresSkeleton />}>
+            <ScoreDetails project={project} />
+          </Suspense>
+        </>
       ) : (
         <section className="coming">
           <h2 className="col-title">Not covered</h2>
@@ -146,9 +157,37 @@ async function ProjectBody({ slug }: { slug: string }) {
   );
 }
 
+const day = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
 async function Scores({ project }: { project: Project }) {
   const card = await loadScorecard(project);
   const scored = card.categories.filter((c) => c.score != null).length;
+
+  return (
+    <section className="scorecard" aria-labelledby="scorecard-title">
+      <div className="scorecard-head">
+        <h2 id="scorecard-title" className="col-title">
+          Scorecard
+        </h2>
+        <span className="early-tag" title="Fixed draft thresholds until we cover enough projects to compare peers">
+          {scored} of {card.categories.length} scored · draft method
+        </span>
+      </div>
+      <ScoreRow categories={card.categories} />
+      <p className="profile-line">{card.profileLine}</p>
+      <p className="fine-print">
+        Scores describe fundamentals, not price. They are not financial advice. Each is 0–10 from public data;
+        missing data is shown as “No data yet”, never as 0.{" "}
+        {card.collectedAt && <>Data updated {day.format(new Date(card.collectedAt))}. </>}
+        <Link href="/methodology#scorecard">How scores work</Link>
+      </p>
+    </section>
+  );
+}
+
+/** Each category in detail, then what to watch and the latest posts. */
+async function ScoreDetails({ project }: { project: Project }) {
+  const card = await loadScorecard(project);
   // Categories with no measurements at all go into one "No data yet" card at the end.
   const detailed = card.categories.filter((c) => c.score != null || c.metrics.length > 0);
   const pending = card.categories.filter((c) => c.score == null && c.metrics.length === 0);
@@ -156,30 +195,6 @@ async function Scores({ project }: { project: Project }) {
 
   return (
     <>
-      <section className="scorecard" aria-labelledby="scorecard-title">
-        <div className="scorecard-head">
-          <h2 id="scorecard-title" className="col-title">
-            Scorecard
-          </h2>
-          <span className="early-tag" title="Fixed draft thresholds until we cover enough projects to compare peers">
-            {scored} of {card.categories.length} scored · draft method
-          </span>
-        </div>
-        <ScoreRow categories={card.categories} />
-        <p className="profile-line">{card.profileLine}</p>
-        <p className="fine-print">
-          Scores describe fundamentals, not price. They are not financial advice. Each is 0–10 from public data;
-          missing data is shown as “No data yet”, never as 0.{" "}
-          <Link href="/methodology#scorecard">How scores work</Link>
-        </p>
-      </section>
-
-      <section className="partners-panel" id="partnerships" aria-labelledby="partnerships-title">
-        <Suspense fallback={<ProjectPartnershipsSkeleton name={project.name} />}>
-          <ProjectPartnerships project={project} />
-        </Suspense>
-      </section>
-
       <div className="cat-list">
         {detailed.map((c) => (
           <CategoryCard key={c.key} c={c} />

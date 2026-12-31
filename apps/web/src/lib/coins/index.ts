@@ -1,5 +1,5 @@
 import { projectByCoingeckoId, type Project } from "@/lib/projects";
-import { getAutoProfile } from "./profile";
+import { getAutoProfile, type AutoProfile } from "./profile";
 
 export { getCoverage, isCovered, COVERAGE_SIZE, type CoveredCoin } from "./coverage";
 
@@ -8,8 +8,12 @@ export { getCoverage, isCovered, COVERAGE_SIZE, type CoveredCoin } from "./cover
  * `null` only when we know nothing at all (no review and CoinGecko unavailable).
  */
 export async function getProject(coingeckoId: string): Promise<Project | null> {
+  return toProject(coingeckoId, await getAutoProfile(coingeckoId));
+}
+
+/** An automatic profile with our own review of the coin, if there is one, on top. */
+export function toProject(coingeckoId: string, auto: AutoProfile | null): Project | null {
   const reviewed = projectByCoingeckoId(coingeckoId);
-  const auto = await getAutoProfile(coingeckoId);
   if (!reviewed && !auto) return null;
 
   return {
